@@ -43,7 +43,6 @@ func TestSetBooleanOptions(t *testing.T) {
 		SetPagination(false).
 		SetSearch(true).
 		SetReload(false).
-		SetQuery(true).
 		SetCsv(false).
 		SetSaveState(true).
 		SetBorders(false).
@@ -64,9 +63,6 @@ func TestSetBooleanOptions(t *testing.T) {
 	}
 	if opts.Reload == nil || *opts.Reload != false {
 		t.Error("Expected Reload to be false")
-	}
-	if opts.Query == nil || *opts.Query != true {
-		t.Error("Expected Query to be true")
 	}
 	if opts.Csv == nil || *opts.Csv != false {
 		t.Error("Expected Csv to be false")

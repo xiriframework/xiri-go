@@ -180,13 +180,6 @@ func FormatTime(t time.Time, ctx *core.UiContext) string {
 	return t.In(loc).Format(timeLayout(ctx.SafeLocale()))
 }
 
-// FormatTimestampFullDate formats a Unix timestamp as date and time.
-//
-// Deprecated: identical to FormatTimestampDateTime (no weekday). Use that directly.
-func FormatTimestampFullDate(timestamp int64, ctx *core.UiContext) string {
-	return FormatTimestampDateTime(timestamp, ctx)
-}
-
 // CellDateLayout and CellDateTimeLayout are the layouts of v in table cell objects (date / dateTime
 // fields): ISO, in the user's timezone, without zone suffix — what <input type="date"> and
 // <input type="datetime-local"> produce and consume.

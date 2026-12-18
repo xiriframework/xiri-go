@@ -153,7 +153,7 @@ func (f *fieldBase) format(value any, row Row, output OutputType, ctx *core.UiCo
 		return []any{formatted, value}
 	}
 
-	// Cell-object fields (date, dateTime, timeLength, text2*, *N): {d: display, v: raw value}.
+	// Cell-object fields (date, dateTime, timeLength, *N): {d: display, v: raw value}.
 	// The client sorts and edits v and shows d; further keys may be added without breaking clients.
 	if output == OutputWeb {
 		if v, ok := cellValueFor(f.fieldTypeHint, value, ctx); ok {

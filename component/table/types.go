@@ -50,35 +50,8 @@ const (
 	// input creates an input-type field with inline editing.
 	inputHint fieldTypeHint = "input"
 
-	// text2 creates a text2-type field (alternative text style).
-	text2 fieldTypeHint = "text2"
-
-	// text2Int creates a text2-type field with integer formatting.
-	text2Int fieldTypeHint = "text2int"
-
-	// text2Float creates a text2-type field with float formatting.
-	text2Float fieldTypeHint = "text2float"
-
-	// text2DateTime creates a text2-type field with datetime formatting.
-	text2DateTime fieldTypeHint = "text2datetime"
-
-	// text2Date creates a text2-type field with date-only formatting.
-	text2Date fieldTypeHint = "text2date"
-
-	// text2Distance creates a text2-type field with distance formatting and unit conversion.
-	text2Distance fieldTypeHint = "text2distance"
-
-	// text2Speed creates a text2-type field with speed formatting and unit conversion.
-	text2Speed fieldTypeHint = "text2speed"
-
-	// text2Bool creates a text2-type field with boolean formatting.
-	text2Bool fieldTypeHint = "text2bool"
-
 	// timeLength creates a time duration field with HH:MM formatting.
 	timeLength fieldTypeHint = "timelength"
-
-	// text2TimeLength creates a text2-type field with time duration formatting.
-	text2TimeLength fieldTypeHint = "text2timelength"
 
 	// textN creates a textn-type field with variable number of lines.
 	textN fieldTypeHint = "textn"
@@ -162,7 +135,6 @@ const (
 	fieldTypeHtml    fieldType = "html"
 	fieldTypeLink    fieldType = "link"
 	fieldTypeInput   fieldType = "input"
-	fieldTypeText2   fieldType = "text2"
 	fieldTypeTextN   fieldType = "textn"
 	fieldTypeHeader  fieldType = "header"
 	fieldTypeNumber  fieldType = "number"

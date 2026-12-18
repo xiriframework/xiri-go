@@ -36,28 +36,6 @@ func (i *Icon) WithHint(hint string) *Icon {
 	return i
 }
 
-// WithOptions sets additional custom options merged at the top level of the
-// rendered JSON. For custom payload consumed by the Angular frontend, prefer
-// WithData.
-//
-// Deprecated: For custom payload, use WithData.
-func (i *Icon) WithOptions(options map[string]any) *Icon {
-	if options != nil {
-		i.options = options
-	}
-	return i
-}
-
-// WithOption sets a single custom option merged at the top level of the
-// rendered JSON. For custom payload consumed by the Angular frontend, prefer
-// WithData.
-//
-// Deprecated: For custom payload, use WithData.
-func (i *Icon) WithOption(key string, value any) *Icon {
-	i.options[key] = value
-	return i
-}
-
 // WithData sets the custom payload rendered under the explicit top-level
 // "data" key. Calling with a nil or empty map omits the "data" key entirely.
 // If both WithData and WithOption("data", …) are set, WithData wins.

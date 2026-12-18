@@ -178,8 +178,6 @@ func TestExport_IntegerPrecisionAndNonFinite(t *testing.T) {
 type multiRow struct {
 	FN  []float64
 	IN  []int
-	T2F [2]float64
-	T2I [2]int
 	Txt string
 }
 
@@ -187,19 +185,17 @@ func multiTable(output OutputType, ctx *core.UiContext) *TableDataResponse {
 	b := NewBuilder[multiRow]()
 	b.FloatNField("fn", "FN", func(r multiRow) []float64 { return r.FN }).WithDecimals(2)
 	b.IntNField("in", "IN", func(r multiRow) []int { return r.IN })
-	b.Text2FloatField("t2f", "T2F", func(r multiRow) [2]float64 { return r.T2F }).WithDecimals(2)
-	b.Text2IntField("t2i", "T2I", func(r multiRow) [2]int { return r.T2I })
 	b.TextField("txt", "Txt", func(r multiRow) string { return r.Txt })
 	tbl := b.Build()
 	tbl.SetData([]multiRow{
-		{FN: []float64{-6.5, 1.25}, IN: []int{-3, 4}, T2F: [2]float64{-12.5, 3}, T2I: [2]int{-5, 0}, Txt: "-12,50"},
+		{FN: []float64{-6.5, 1.25}, IN: []int{-3, 4}, Txt: "-12,50"},
 		{FN: []float64{7}},
 	})
 	tbl.SetOutputType(output)
 	return tbl.ToTableDataResponse(ctx)
 }
 
-// Negative numbers must not get a visible "'": N and Text2 fields become numeric cells, one per value.
+// Negative numbers must not get a visible "'": N fields become numeric cells, one per value.
 func TestExportExcel_MultiValueNumbersWithoutApostrophe(t *testing.T) {
 	ctx := &core.UiContext{Locale: locale.De}
 	data, err := multiTable(OutputExcel, ctx).generateExcel(ctx)
@@ -213,15 +209,13 @@ func TestExportExcel_MultiValueNumbersWithoutApostrophe(t *testing.T) {
 	defer f.Close()
 
 	header, _ := f.GetRows("Sheet1")
-	if got := strings.Join(header[0], ";"); got != "FN;FN 2;IN;IN 2;T2F;T2F 2;T2I;T2I 2;Txt" {
+	if got := strings.Join(header[0], ";"); got != "FN;FN 2;IN;IN 2;Txt" {
 		t.Errorf("header = %q", got)
 	}
 
 	for _, c := range []struct{ cell, raw, numFmt string }{
 		{"A2", "-6.5", "#,##0.00"}, {"B2", "1.25", "#,##0.00"},
 		{"C2", "-3", "#,##0"}, {"D2", "4", "#,##0"},
-		{"E2", "-12.5", "#,##0.00"}, {"F2", "3", "#,##0.00"},
-		{"G2", "-5", "#,##0"}, {"H2", "0", "#,##0"},
 		{"A3", "7", "#,##0.00"},
 	} {
 		typ, _ := f.GetCellType("Sheet1", c.cell)
@@ -240,21 +234,21 @@ func TestExportExcel_MultiValueNumbersWithoutApostrophe(t *testing.T) {
 			t.Errorf("%s: missing value must stay empty, got %q", cell, v)
 		}
 	}
-	if v, _ := f.GetCellValue("Sheet1", "I2"); v != "-12,50" {
+	if v, _ := f.GetCellValue("Sheet1", "E2"); v != "-12,50" {
 		t.Errorf("text cell = %q, want -12,50 without apostrophe", v)
 	}
 }
 
 func TestExportCSV_MultiValueNumbersFollowLocale(t *testing.T) {
 	de := csvLines(t, multiTable(OutputCSV, &core.UiContext{Locale: locale.De}), locale.De)
-	want := "FN;FN 2;IN;IN 2;T2F;T2F 2;T2I;T2I 2;Txt\n" +
-		"-6,50;1,25;-3;4;-12,50;3,00;-5;0;-12,50\n" +
-		"7,00;;;;0,00;0,00;0;0;"
+	want := "FN;FN 2;IN;IN 2;Txt\n" +
+		"-6,50;1,25;-3;4;-12,50\n" +
+		"7,00;;;;"
 	if got := strings.Join(de, "\n"); got != want {
 		t.Errorf("CSV de:\n%s\nwant:\n%s", got, want)
 	}
 	en := csvLines(t, multiTable(OutputCSV, &core.UiContext{Locale: locale.EnUS}), locale.EnUS)
-	if en[1] != "-6.50;1.25;-3;4;-12.50;3.00;-5;0;-12,50" {
+	if en[1] != "-6.50;1.25;-3;4;-12,50" {
 		t.Errorf("CSV en row = %q", en[1])
 	}
 }

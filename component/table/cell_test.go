@@ -13,7 +13,6 @@ import (
 
 type cellRow struct {
 	When time.Time
-	Span [2]time.Time
 	Many []time.Time
 	Secs int64
 	N    int
@@ -23,7 +22,6 @@ func cellTable() *table.Table[cellRow] {
 	b := table.NewBuilder[cellRow]()
 	b.DateField("d", "d", func(r cellRow) time.Time { return r.When })
 	b.DateTimeField("dt", "dt", func(r cellRow) time.Time { return r.When })
-	b.Text2DateField("d2", "d2", func(r cellRow) [2]time.Time { return r.Span })
 	b.DateNField("dn", "dn", func(r cellRow) []time.Time { return r.Many })
 	b.TimeLengthField("tl", "tl", func(r cellRow) int64 { return r.Secs })
 	b.IntField("n", "n", func(r cellRow) int { return r.N })
@@ -39,13 +37,12 @@ func TestCellObjectWebCells(t *testing.T) {
 	when := time.Date(2024, 2, 24, 14, 5, 0, 0, time.UTC) // 15:05 in Vienna
 	ts := when.Unix()
 	tbl := cellTable()
-	tbl.SetData([]cellRow{{When: when, Span: [2]time.Time{when, when.Add(time.Hour)}, Many: []time.Time{when}, Secs: 100 * 3600}})
+	tbl.SetData([]cellRow{{When: when, Many: []time.Time{when}, Secs: 100 * 3600}})
 	row := tbl.GetData(ctx, table.OutputWeb)[0]
 
 	want := map[string]any{
 		"d":  obj(formatter.FormatTimestampDate(ts, ctx), "2024-02-24"),
 		"dt": obj(formatter.FormatTimestampDateTime(ts, ctx), "2024-02-24T15:05:00"),
-		"d2": obj([2]string{formatter.FormatTimestampDate(ts, ctx), formatter.FormatTimestampDate(ts+3600, ctx)}, "2024-02-24"),
 		"dn": obj([]string{formatter.FormatTimestampDate(ts, ctx)}, "2024-02-24"),
 		"tl": obj("4d 04:00", int64(360000)),
 		"t":  "x",
@@ -68,7 +65,6 @@ func TestCellObjectEmptyIsNil(t *testing.T) {
 
 	want := map[string]any{
 		"d":  obj("", nil),
-		"d2": obj([2]string{"", ""}, nil),
 		"dn": obj([]string{}, nil),
 		"tl": obj("", nil),
 	}
@@ -100,7 +96,7 @@ func TestCellObjectFieldJSON(t *testing.T) {
 	for _, f := range cellTable().ExportFields(exampleContext()) {
 		byID[f["id"].(string)] = f
 	}
-	kinds := map[string]string{"d": "string", "dt": "string", "d2": "string", "dn": "string", "tl": "number"}
+	kinds := map[string]string{"d": "string", "dt": "string", "dn": "string", "tl": "number"}
 	for id, kind := range kinds {
 		if byID[id]["cellObject"] != kind {
 			t.Errorf("field %s: cellObject = %v, want %q", id, byID[id]["cellObject"], kind)
@@ -152,11 +148,11 @@ func TestCellRefusesLinkAndButtons(t *testing.T) {
 }
 
 func TestCellObjectFloatsEncode(t *testing.T) {
-	type r struct{ F [2]float64 }
+	type r struct{ F []float64 }
 	b := table.NewBuilder[r]()
-	b.Text2FloatField("f", "f", func(x r) [2]float64 { return x.F })
+	b.FloatNField("f", "f", func(x r) []float64 { return x.F })
 	tbl := b.Build()
-	tbl.SetData([]r{{F: [2]float64{math.NaN(), 1}}, {F: [2]float64{math.Inf(1), 1}}, {F: [2]float64{2.5, 1}}})
+	tbl.SetData([]r{{F: []float64{math.NaN(), 1}}, {F: []float64{math.Inf(1), 1}}, {F: []float64{2.5, 1}}})
 	data := tbl.GetData(exampleContext(), table.OutputWeb)
 	if _, err := json.Marshal(data); err != nil {
 		t.Fatalf("web data must encode: %v", err)

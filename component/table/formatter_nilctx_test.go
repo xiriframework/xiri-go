@@ -18,8 +18,6 @@ func TestFormattersNilContextNoPanic(t *testing.T) {
 		{"distance", createDistanceFormatter(2), 1.0},
 		{"speed", createSpeedFormatter(2), 1.0},
 		{"pressure", createPressureFormatter(2), 1.0},
-		{"text2distance", createText2DistanceFormatter(2), [2]float64{1, 2}},
-		{"text2speed", createText2SpeedFormatter(2), [2]float64{1, 2}},
 		{"distanceN", createDistanceNFormatter(2), []float64{1, 2}},
 		{"speedN", createSpeedNFormatter(2), []float64{1, 2}},
 	}

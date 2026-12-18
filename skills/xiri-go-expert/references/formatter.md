@@ -35,9 +35,6 @@ formatter.FormatTimestampDateTime(ts int64, ctx *core.UiContext) string
 formatter.FormatTimestampDate(ts int64, ctx *core.UiContext) string
   // "24.02.2024" (DE) / "02/24/2024" (EnUS) / "24/02/2024" (EnGB)
 
-formatter.FormatTimestampFullDate(ts int64, ctx *core.UiContext) string
-  // Deprecated: Alias für FormatTimestampDateTime
-
 formatter.FormatTimestampToTextRange(ts int64, includeTime bool,
     timezone string, translate ...func(string) string) string
   // relative Darstellung über Übersetzungs-Keys: "T.JETZT" (< 1 min) / "T.VOR n T.MIN" /

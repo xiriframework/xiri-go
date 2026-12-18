@@ -261,7 +261,7 @@ f.SetAllowedFunc(func(ids []int32) bool {
     }
     return err == nil && ok
 })
-f.Params = map[string]interface{}{"active": true}  // wird als "params" exportiert (f.Filter ist deprecated/wirkungslos, Params verwenden)
+f.Params = map[string]interface{}{"active": true}  // wird als "params" exportiert
 
 // Nach BindAndValidate:
 groupID := f.Value  // int32

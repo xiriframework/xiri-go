@@ -179,12 +179,6 @@ func (fb *FieldBuilder) WithDecimals(decimals int) *FieldBuilder {
 		fb.base.defaultFormatter = createPressureFormatter(decimals)
 	case speedHint:
 		fb.base.defaultFormatter = createSpeedFormatter(decimals)
-	case text2Float:
-		fb.base.defaultFormatter = createText2FloatFormatter(decimals)
-	case text2Distance:
-		fb.base.defaultFormatter = createText2DistanceFormatter(decimals)
-	case text2Speed:
-		fb.base.defaultFormatter = createText2SpeedFormatter(decimals)
 	case floatN:
 		fb.base.defaultFormatter = createFloatNFormatter(decimals)
 	case distanceN:
@@ -235,13 +229,6 @@ func (fb *FieldBuilder) WithHeader(header string) *FieldBuilder {
 // WithHeaderSpan sets header column span
 func (fb *FieldBuilder) WithHeaderSpan(span int) *FieldBuilder {
 	fb.base.headerSpan = &span
-	return fb
-}
-
-// WithColumnOrder used to promise a column order but was never evaluated.
-//
-// Deprecated: has no effect, columns render in insertion order.
-func (fb *FieldBuilder) WithColumnOrder(order int) *FieldBuilder {
 	return fb
 }
 
@@ -375,13 +362,6 @@ func (fb *FieldBuilder) WithEditableSearchOptionsUrl(url string) *FieldBuilder {
 	fb.base.editable = true
 	fb.base.editableSearchUrl = url
 	fb.base.editableOptionsSearch = true
-	return fb
-}
-
-// WithAccess used to store required permissions, but they were neither exported nor evaluated.
-//
-// Deprecated: has no effect; leave the column out of the table instead.
-func (fb *FieldBuilder) WithAccess(access []string) *FieldBuilder {
 	return fb
 }
 

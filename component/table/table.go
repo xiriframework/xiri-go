@@ -57,7 +57,6 @@ type TableOptions struct {
 	Pagination   *bool
 	Search       *bool
 	MinWidth     *string
-	Query        *bool
 	// FilterCollapsed controls the expansion panel around the filter set via SetFilter.
 	// nil = no panel at all (filter always open); see SetFilterCollapsed.
 	FilterCollapsed *bool
@@ -481,9 +480,6 @@ func (tc *tableCore) exportOptions(ctx *core.UiContext) map[string]any {
 	}
 	if opts.MinWidth != nil {
 		options["minWidth"] = *opts.MinWidth
-	}
-	if opts.Query != nil {
-		options["query"] = *opts.Query
 	}
 	if opts.Csv != nil {
 		options["csv"] = *opts.Csv
