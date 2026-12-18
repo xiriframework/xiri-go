@@ -22,6 +22,11 @@ var dataTypes = map[string]reflect.Type{
 	"stat": reflect.TypeFor[stat.StatData](),
 }
 
+// unionFields: Felder vom Go-Typ any, die nur bestimmte JSON-Typen annehmen (any ergibt sonst ein leeres Schema).
+var unionFields = map[string]map[string][]string{
+	"stat": {"value": {"string", "number"}},
+}
+
 // lazyTypes geben mit SetURL statt der Daten nur {url, reload} aus; die Daten lädt xiri-ng nach.
 var lazyTypes = []string{"stat"}
 
@@ -52,6 +57,9 @@ func Document() (*jsonschema.Schema, error) {
 		s, err := jsonschema.ForType(t, nil)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", typ, err)
+		}
+		for name, types := range unionFields[typ] {
+			s.Properties[name].Types = types
 		}
 		defs[typ] = s
 		data := &jsonschema.Schema{Ref: "#/$defs/" + typ}
