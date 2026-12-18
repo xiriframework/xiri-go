@@ -13,6 +13,11 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
   den Header `X-Xiri-Protocol` auf jede Antwort setzt und per `Access-Control-Expose-Headers` auch für
   Cross-Origin-Frontends lesbar macht. xiri-ng warnt im Dev-Modus, wenn die Versionen abweichen.
   Optional: ohne Middleware ändert sich nichts.
+- **`schema.Validate` für KI-erzeugtes Seiten-JSON:** nimmt eine Komponente oder eine Seite (Array) und meldet
+  jeden Verstoß als `<JSON-Pointer>: <Grund>`, auch in Kind-Komponenten, höchstens 20 Zeilen. `schema.JSON`
+  liefert die Schema-Datei.
+- **MCP-Resource `xiri://schema`:** Der MCP-Server bietet das Komponenten-Schema als Resource an; die Tools
+  `read_page` und `act` bleiben unverändert.
 - **Paket `schema`: JSON Schema aller Komponententypen.** Je Typ ein Struct `<Name>Data` (z. B. `stat.StatData`),
   der das `data`-JSON von `Print` beschreibt; `schema/xiri.schema.json` und `schema.Validate`. `Print` und
   `PrintData` sind unverändert.

@@ -59,6 +59,8 @@ import (
 
 	"github.com/labstack/echo/v4"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"github.com/xiriframework/xiri-go/schema"
 )
 
 // Options konfiguriert den MCP-Server. Leere Felder bekommen Defaults (siehe withDefaults).
@@ -165,6 +167,17 @@ func Handler(e *echo.Echo, opts Options) http.Handler {
 			return errorResult("method must be GET or POST"), nil, nil
 		}
 		return dispatch(ctx, e, opts, req, method, in.URL, in.Data)
+	})
+
+	srv.AddResource(&sdk.Resource{
+		URI:         "xiri://schema",
+		Name:        "schema",
+		Description: "JSON Schema aller Xiri-Komponenten ({type, data}); beschreibt, was read_page liefert und was eine erzeugte Seite enthalten darf.",
+		MIMEType:    "application/schema+json",
+	}, func(_ context.Context, req *sdk.ReadResourceRequest) (*sdk.ReadResourceResult, error) {
+		return &sdk.ReadResourceResult{Contents: []*sdk.ResourceContents{
+			{URI: req.Params.URI, MIMEType: "application/schema+json", Text: string(schema.JSON)},
+		}}, nil
 	})
 
 	return sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server { return srv },

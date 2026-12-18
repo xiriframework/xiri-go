@@ -204,6 +204,27 @@ Request-Metadaten greifen beim internen Request nicht.
 
 ---
 
+## Schema
+
+Neben den zwei Tools bietet der Server eine Resource an: `xiri://schema` (MIME `application/schema+json`) ist das
+JSON Schema aller Komponenten (`schema/xiri.schema.json`). Ein Agent kann damit nachschlagen, was ein Feld in
+`read_page` bedeutet, oder eine Seite im Xiri-Format erzeugen. Es bleibt bei zwei Tools; Clients, die keine
+Resources listen, merken nichts davon.
+
+Erzeugt ein LLM Seiten-JSON, prüft `schema.Validate` es vor der Auslieferung:
+
+```go
+if err := schema.Validate(page); err != nil {
+	// err: eine Zeile je Verstoß, z. B. "/1/data/components/0/data: unexpected additional properties [\"foo\"]",
+	// höchstens 20. Als Hinweis an das LLM zurückgeben und neu erzeugen lassen (höchstens 2 Retries).
+}
+```
+
+`Validate` nimmt eine Komponente (Objekt) oder eine Seite (Array) und prüft Kind-Komponenten und Buttons mit.
+Formularfelder (`fields` in form, query, stepper) prüft das Schema noch nicht im Einzelnen.
+
+---
+
 ## Grenzen
 
 - **Host-basiertes Routing und `HTTPSRedirect`-Middleware** am selben Echo funktionieren nicht: der

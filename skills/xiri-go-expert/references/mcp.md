@@ -79,6 +79,15 @@ echte Komponenten exportieren API-URLs samt Prefix (`form.NewForm` und `NewApiBu
    Agent gezielt das falsche Feld korrigieren und `act` wiederholen. Status ≠ 200 steht als
    `HTTP <code>` in der ersten Zeile, ab 300 ist das Tool-Ergebnis `IsError`.
 
+## Schema und KI-erzeugte Seiten
+
+- Resource `xiri://schema` (`application/schema+json`): das JSON Schema aller Komponenten, kein drittes Tool.
+- `schema.Validate(page []byte) error` prüft eine Komponente oder eine Seite (Array). Fehler: eine Zeile je Verstoß
+  `<JSON-Pointer>: <Grund>`, höchstens 20, danach `… und N weitere`.
+- Rezept: LLM erzeugt Seite → `schema.Validate` → bei Fehler die Meldung als Hinweis an das LLM zurück und neu
+  erzeugen lassen, höchstens 2 Retries; danach Fehler anzeigen statt ungeprüft ausliefern.
+- `schema.JSON` sind die Bytes von `xiri.schema.json`, etwa für den System-Prompt.
+
 ## Testmuster
 
 Gegen einen echten Client testen, nicht gegen `dispatch`:

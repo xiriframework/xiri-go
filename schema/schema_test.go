@@ -39,6 +39,14 @@ func TestSchemaGolden(t *testing.T) {
 // Jedes Golden (echte Print-Ausgabe) muss zum Schema passen: so fällt jeder Key auf, den Print ausgibt,
 // den der <Name>Data-Struct aber nicht kennt, und jedes Pflichtfeld, das Print weglässt.
 func TestEveryGoldenValidates(t *testing.T) {
+	doc, err := Document()
+	if err != nil {
+		t.Fatal(err)
+	}
+	full, err := doc.Resolve(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	files, err := filepath.Glob(filepath.Join("..", "golden", "testdata", "*.json"))
 	if err != nil || len(files) == 0 {
 		t.Fatalf("keine Golden-Dateien gefunden: %v", err)
@@ -50,6 +58,14 @@ func TestEveryGoldenValidates(t *testing.T) {
 		b, err := os.ReadFile(path)
 		if err != nil {
 			t.Fatal(err)
+		}
+		// Auch gegen das Gesamtschema, wie es ein externer Validator (MCP-Resource) sieht.
+		var v any
+		if err := json.Unmarshal(b, &v); err != nil {
+			t.Fatal(err)
+		}
+		if err := full.Validate(v); err != nil {
+			t.Errorf("%s: Gesamtschema: %v", filepath.Base(path), err)
 		}
 		if err := Validate(b); err != nil {
 			t.Errorf("%s: %v", filepath.Base(path), err)

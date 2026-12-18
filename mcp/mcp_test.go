@@ -2,6 +2,7 @@ package mcp
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -422,5 +423,31 @@ func TestRedirectIsErrorWithStatusAndLocation(t *testing.T) {
 	body, isErr := call(t, sess, "act", map[string]any{"url": "Test/Login", "method": "GET"})
 	if !isErr || !strings.Contains(body, "HTTP 302") || !strings.Contains(body, "Location: /Login") {
 		t.Fatalf("expected 302 as error with location, got (isError=%v) %s", isErr, body)
+	}
+}
+
+func TestSchemaResource(t *testing.T) {
+	sess := connect(t, newApp(t, Options{}), nil)
+	list, err := sess.ListResources(ctx(t), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list.Resources) != 1 || list.Resources[0].URI != "xiri://schema" || list.Resources[0].MIMEType != "application/schema+json" {
+		t.Fatalf("erwartet nur xiri://schema (application/schema+json), bekommen %+v", list.Resources)
+	}
+	res, err := sess.ReadResource(ctx(t), &sdk.ReadResourceParams{URI: "xiri://schema"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Defs map[string]struct {
+			OneOf []any `json:"oneOf"`
+		} `json:"$defs"`
+	}
+	if err := json.Unmarshal([]byte(res.Contents[0].Text), &doc); err != nil {
+		t.Fatal(err)
+	}
+	if len(doc.Defs["component"].OneOf) == 0 {
+		t.Fatalf("Schema ohne $defs.component.oneOf: %.200s", res.Contents[0].Text)
 	}
 }

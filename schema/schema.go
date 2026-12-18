@@ -6,11 +6,10 @@
 package schema
 
 import (
-	"encoding/json"
+	_ "embed"
 	"fmt"
 	"reflect"
 	"slices"
-	"sync"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/xiriframework/xiri-go/component/barchart"
@@ -200,23 +199,8 @@ func envelope(typ, data *jsonschema.Schema) *jsonschema.Schema {
 	}
 }
 
-var resolved = sync.OnceValues(func() (*jsonschema.Resolved, error) {
-	doc, err := Document()
-	if err != nil {
-		return nil, err
-	}
-	return doc.Resolve(nil)
-})
-
-// Validate prüft eine Komponente (JSON-Objekt) gegen das Schema.
-func Validate(component []byte) error {
-	rs, err := resolved()
-	if err != nil {
-		return err
-	}
-	var v any
-	if err := json.Unmarshal(component, &v); err != nil {
-		return fmt.Errorf("kein gültiges JSON: %w", err)
-	}
-	return rs.Validate(v)
-}
+// JSON ist das Schema als Datei (xiri.schema.json), etwa zum Ausliefern an Agenten. TestSchemaGolden hält es
+// gleich mit Document.
+//
+//go:embed xiri.schema.json
+var JSON []byte
