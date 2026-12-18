@@ -92,6 +92,29 @@ func (bl *ButtonLine) PrintButtons(ctx *core.UiContext) []map[string]any {
 // die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der
 // Golden-Files fehl.
 type ButtonLineData struct {
-	Class   string           `json:"class"`
-	Buttons []map[string]any `json:"buttons"`
+	Class   string       `json:"class"`
+	Buttons []ButtonData `json:"buttons"`
+}
+
+// ButtonData beschreibt das JSON, das Button.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das JSON
+// Schema (Paket schema). Ein Feld, das Print neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung fehl.
+type ButtonData struct {
+	Action   string         `json:"action"`
+	URL      string         `json:"url"`
+	Type     string         `json:"type"`
+	Color    string         `json:"color"`
+	Disabled bool           `json:"disabled"`
+	Default  bool           `json:"default"`
+	Hint     string         `json:"hint"`
+	Target   string         `json:"target"`
+	TabIndex *int           `json:"tabIndex,omitempty"`
+	Icon     string         `json:"icon,omitempty"`
+	Text     string         `json:"text,omitempty"`
+	Filename string         `json:"filename,omitempty"`
+	Data     map[string]any `json:"data,omitempty" jsonschema:"Nutzdaten aus WithData"`
+	Hide     bool           `json:"hide,omitempty"`
+	AutoLoad bool           `json:"autoLoad,omitempty"`
+	// Aus TableButton.WithSelectCount (über WithOption).
+	SelectMin *int `json:"selectMin,omitempty"`
+	SelectMax *int `json:"selectMax,omitempty"`
 }

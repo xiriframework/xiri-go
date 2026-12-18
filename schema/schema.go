@@ -153,9 +153,18 @@ func Document() (*jsonschema.Schema, error) {
 		if !ok {
 			return nil, fmt.Errorf("%s hat keinen Data-Struct in dataTypes", typ)
 		}
-		s, err := jsonschema.ForType(t, nil)
+		s, err := jsonschema.ForType(t, &jsonschema.ForOptions{TypeSchemas: map[reflect.Type]*jsonschema.Schema{
+			// Kind-Komponenten (card, section, tabs …) prüft das Schema wie jede andere Komponente.
+			reflect.TypeFor[core.ComponentJSON](): {Ref: "#/$defs/component"},
+		}})
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", typ, err)
+		}
+		for _, p := range s.Properties {
+			// *core.ComponentJSON wird zu {type: [null], $ref}: beides zugleich passt auf keinen Wert.
+			if p.Ref != "" && slices.Contains(p.Types, "null") {
+				*p = jsonschema.Schema{AnyOf: []*jsonschema.Schema{{Type: "null"}, {Ref: p.Ref}}}
+			}
 		}
 		for name, types := range unionFields[typ] {
 			s.Properties[name].Types = types
@@ -174,11 +183,12 @@ func Document() (*jsonschema.Schema, error) {
 		}
 		branches = append(branches, envelope(&jsonschema.Schema{Const: jsonschema.Ptr[any](typ)}, data))
 	}
+	defs["component"] = &jsonschema.Schema{OneOf: branches}
 	return &jsonschema.Schema{
 		Schema: "https://json-schema.org/draft/2020-12/schema",
 		Title:  "xiri component",
 		Defs:   defs,
-		OneOf:  branches,
+		Ref:    "#/$defs/component",
 	}, nil
 }
 

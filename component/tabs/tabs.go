@@ -245,11 +245,11 @@ type TabsData struct {
 
 // TabData beschreibt einen Tab, wie Tab.Print ihn ausgibt.
 type TabData struct {
-	Label     string           `json:"label"`
-	Icon      string           `json:"icon,omitempty"`
-	Disabled  bool             `json:"disabled,omitempty"`
-	Lazy      bool             `json:"lazy,omitempty"`
-	Unload    bool             `json:"unload,omitempty"`
-	NoPadding bool             `json:"noPadding,omitempty"`
-	Data      []map[string]any `json:"data"`
+	Label     string               `json:"label"`
+	Icon      string               `json:"icon,omitempty"`
+	Disabled  bool                 `json:"disabled,omitempty"`
+	Lazy      bool                 `json:"lazy,omitempty"`
+	Unload    bool                 `json:"unload,omitempty"`
+	NoPadding bool                 `json:"noPadding,omitempty"`
+	Data      []core.ComponentJSON `json:"data"`
 }

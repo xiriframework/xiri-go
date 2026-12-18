@@ -302,5 +302,5 @@ type PanelData struct {
 	Unload      bool                  `json:"unload,omitempty"`
 	Buttons     button.ButtonLineData `json:"buttons,omitempty"`
 	URL         string                `json:"url,omitempty"`
-	Data        []map[string]any      `json:"data"`
+	Data        []core.ComponentJSON  `json:"data"`
 }

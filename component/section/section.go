@@ -125,5 +125,5 @@ type SectionData struct {
 	Collapsible bool                  `json:"collapsible,omitempty"`
 	Collapsed   bool                  `json:"collapsed,omitempty"`
 	Buttons     button.ButtonLineData `json:"buttons,omitempty"`
-	Components  []map[string]any      `json:"components,omitempty"`
+	Components  []core.ComponentJSON  `json:"components,omitempty"`
 }

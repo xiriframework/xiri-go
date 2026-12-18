@@ -121,6 +121,6 @@ type FormData struct {
 	Header *string `json:"header"`
 	URL    string  `json:"url"`
 	// ponytail: Feld-Schema je Feldtyp ist ein eigener Schritt (Plan schema-vertrag, Folgeschritt)
-	Fields  *[]map[string]any `json:"fields"`
-	Buttons []map[string]any  `json:"buttons"`
+	Fields  *[]map[string]any   `json:"fields"`
+	Buttons []button.ButtonData `json:"buttons"`
 }

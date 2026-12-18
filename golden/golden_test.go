@@ -334,7 +334,7 @@ func tabelleVoll() *table.Table[knoten] {
 		SetBorders(true).SetBordersHeader(true).SetFlat(true).SetSelect(true).
 		AddMultiEditAndDeleteButtons("/api/Knoten/Multi", "/api/Knoten/MultiDelete").
 		BulkActions(button.NewTableButton(core.ButtonActionApi, "archive", url.NewUrl("/api/Knoten/Archiv"), "Archivieren",
-			core.ColorPrimary, false, nil)).SelectAllResults().StickyBulkBar().SetFooter(true).SetServerSide(true).
+			core.ColorPrimary, false, nil).WithSelectCount(1, 50)).SelectAllResults().StickyBulkBar().SetFooter(true).SetServerSide(true).
 		SetScrollHeight("400px").SetEditUrl("/api/Knoten/Edit").SetReorderURL(url.NewUrl("/api/Knoten/Reihenfolge")).
 		Tree(table.TreeConfig{IdField: "id", ParentIdField: "parentId", TreeColumn: "name", CollapseAllDefault: true,
 			HideCounts: true, PersistStateKey: "knoten", AddSubURL: url.NewUrl("/Knoten/Neu?parent={id}")}).

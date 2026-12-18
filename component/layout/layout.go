@@ -217,7 +217,7 @@ type SpacerData struct{}
 // das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
 // sonst schlägt die Schema-Prüfung der Golden-Files fehl.
 type ContainerData struct {
-	Components []map[string]any `json:"components"`
+	Components []core.ComponentJSON `json:"components"`
 }
 
 // HeaderData beschreibt das data-JSON, das Header.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das

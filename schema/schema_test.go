@@ -64,3 +64,41 @@ func TestAllTypesHaveData(t *testing.T) {
 		}
 	}
 }
+
+// Kind-Komponenten und Buttons sind Teil des Vertrags, nicht beliebige Objekte: ein gültiges Golden, gezielt verfälscht.
+func TestRejectsInvalidNested(t *testing.T) {
+	for _, c := range []struct {
+		name, golden string
+		mutate       func(data map[string]any)
+	}{
+		{"Kind-Komponente mit fremdem Feld", "container--voll", func(d map[string]any) {
+			d["components"].([]any)[0].(map[string]any)["data"].(map[string]any)["foo"] = 1
+		}},
+		{"Kind-Komponente unbekannten Typs", "container--voll", func(d map[string]any) {
+			d["components"] = []any{map[string]any{"type": "gibtsnicht", "data": map[string]any{}}}
+		}},
+		{"Button mit fremdem Feld", "buttonline--voll", func(d map[string]any) {
+			d["buttons"].([]any)[0].(map[string]any)["nonsense"] = true
+		}},
+		{"Buttonleiste der Card mit fremdem Feld", "card--voll", func(d map[string]any) {
+			d["buttonsTop"].(map[string]any)["bogus"] = 1
+		}},
+	} {
+		raw, err := os.ReadFile(filepath.Join("..", "golden", "testdata", c.golden+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := Validate(raw); err != nil {
+			t.Fatalf("%s: Ausgangs-Golden ungültig: %v", c.name, err)
+		}
+		var doc map[string]any
+		if err := json.Unmarshal(raw, &doc); err != nil {
+			t.Fatal(err)
+		}
+		c.mutate(doc["data"].(map[string]any))
+		bad, _ := json.Marshal(doc)
+		if err := Validate(bad); err == nil {
+			t.Errorf("%s: ungültiges JSON wurde akzeptiert", c.name)
+		}
+	}
+}

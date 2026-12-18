@@ -86,9 +86,9 @@ func (es *EmptyState) printData(ctx *core.UiContext) map[string]any {
 // Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das printData neu ausgibt,
 // gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
 type EmptyStateData struct {
-	Icon        string         `json:"icon"`
-	IconColor   string         `json:"iconColor"`
-	Title       string         `json:"title"`
-	Description string         `json:"description,omitempty"`
-	Button      map[string]any `json:"button,omitempty"`
+	Icon        string             `json:"icon"`
+	IconColor   string             `json:"iconColor"`
+	Title       string             `json:"title"`
+	Description string             `json:"description,omitempty"`
+	Button      *button.ButtonData `json:"button,omitempty"`
 }

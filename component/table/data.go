@@ -1,6 +1,9 @@
 package table
 
-import "github.com/xiriframework/xiri-go/component/emptystate"
+import (
+	"github.com/xiriframework/xiri-go/component/button"
+	"github.com/xiriframework/xiri-go/component/emptystate"
+)
 
 // TableData beschreibt das data-JSON, das Print ausgibt (ohne Filter; mit SetFilter umhüllt Print die Tabelle
 // mit einer query). Er erzeugt es nicht, ist aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen
@@ -99,8 +102,8 @@ type TableOptionsData struct {
 	BordersHeader    bool                       `json:"bordersHeader,omitempty"`
 	Flat             bool                       `json:"flat,omitempty"`
 	Select           bool                       `json:"select,omitempty"`
-	SelectButtons    []map[string]any           `json:"selectButtons,omitempty"`
-	BulkActions      []map[string]any           `json:"bulkActions,omitempty"`
+	SelectButtons    []button.ButtonData        `json:"selectButtons,omitempty"`
+	BulkActions      []button.ButtonData        `json:"bulkActions,omitempty"`
 	SelectAllResults bool                       `json:"selectAllResults,omitempty"`
 	StickyBulkBar    bool                       `json:"stickyBulkBar,omitempty"`
 	Footer           bool                       `json:"footer,omitempty"`
@@ -113,7 +116,7 @@ type TableOptionsData struct {
 
 // TableButtonsData umhüllt die Buttons über der Tabelle (ohne class, anders als buttonline).
 type TableButtonsData struct {
-	Buttons []map[string]any `json:"buttons"`
+	Buttons []button.ButtonData `json:"buttons"`
 }
 
 // TableTreeData beschreibt options.tree (TreeConfig).

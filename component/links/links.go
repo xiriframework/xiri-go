@@ -105,10 +105,10 @@ func (l *Links) Print(ctx *core.UiContext) map[string]any {
 // JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
 // sonst schlägt die Schema-Prüfung der Golden-Files fehl.
 type LinksData struct {
-	Data            []map[string]any `json:"data"`
-	Header          string           `json:"header,omitempty"`
-	HeaderSub       string           `json:"headerSub,omitempty"`
-	HeaderIcon      string           `json:"headerIcon,omitempty"`
-	HeaderIconColor string           `json:"headerIconColor,omitempty"`
-	Compact         bool             `json:"compact,omitempty"`
+	Data            []button.ButtonData `json:"data"`
+	Header          string              `json:"header,omitempty"`
+	HeaderSub       string              `json:"headerSub,omitempty"`
+	HeaderIcon      string              `json:"headerIcon,omitempty"`
+	HeaderIconColor string              `json:"headerIconColor,omitempty"`
+	Compact         bool                `json:"compact,omitempty"`
 }
