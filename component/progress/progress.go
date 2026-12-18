@@ -210,3 +210,21 @@ func (mp *MultiProgress) printData(ctx *core.UiContext) map[string]any {
 	}
 	return out
 }
+
+// MultiProgressData beschreibt das data-JSON, das Print und PrintData ausgeben (ohne URL). Er erzeugt es nicht,
+// ist aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das printData
+// neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type MultiProgressData struct {
+	Header  string                  `json:"header"`
+	Show    int                     `json:"show"`
+	Data    []MultiProgressLineData `json:"data"`
+	Compact bool                    `json:"compact,omitempty"`
+}
+
+// MultiProgressLineData ist eine Zeile in MultiProgressData.Data.
+type MultiProgressLineData struct {
+	Text     string  `json:"text"`
+	Value    string  `json:"value"`
+	Color    string  `json:"color"`
+	Progress float64 `json:"progress"`
+}

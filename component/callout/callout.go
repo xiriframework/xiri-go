@@ -92,3 +92,16 @@ func (c *Callout) Print(ctx *core.UiContext) map[string]any {
 		"data": data,
 	}
 }
+
+// CalloutData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type CalloutData struct {
+	Tone        string              `json:"tone"`
+	Text        string              `json:"text"`
+	Title       string              `json:"title,omitempty"`
+	Icon        string              `json:"icon,omitempty"`
+	Actions     []button.ButtonData `json:"actions,omitempty"`
+	Dismissible bool                `json:"dismissible,omitempty"`
+	Compact     bool                `json:"compact,omitempty"`
+}

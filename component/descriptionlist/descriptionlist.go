@@ -120,3 +120,21 @@ func (d *DescriptionList) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// DescriptionListData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für
+// das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type DescriptionListData struct {
+	Items   []ItemData `json:"items"`
+	Columns int        `json:"columns,omitempty"`
+	Layout  string     `json:"layout,omitempty"`
+}
+
+// ItemData ist ein Eintrag in DescriptionListData.Items.
+type ItemData struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
+	Icon  string `json:"icon,omitempty"`
+	Color string `json:"color,omitempty"`
+	Type  string `json:"type,omitempty"`
+}

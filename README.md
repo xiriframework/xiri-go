@@ -120,6 +120,12 @@ auf; sonst sieht xiri-ng den Header nicht und bleibt still.
 |---|---|---|
 | 1 | ab dem ersten Release mit Paket `protocol` (nach v0.10.1) | ab dem ersten Release mit `XIRI_PROTOCOL_VERSION` (nach 0.10.8) |
 
+## JSON Schema
+
+`schema/xiri.schema.json` beschreibt das JSON jedes Komponententyps (`{type, data}`), abgeleitet aus den
+`<Name>Data`-Structs der Komponentenpakete. `schema.Validate(json)` prüft eine Komponente dagegen. Die Tests prüfen
+jede Golden-Datei (`golden/testdata`) gegen das Schema, und xiri-ng erzeugt aus derselben Datei seine Datentypen.
+
 ## MCP: die App für Agenten öffnen
 
 Das Paket `mcp` stellt jede Xiri-App als [MCP](https://modelcontextprotocol.io)-Server bereit,

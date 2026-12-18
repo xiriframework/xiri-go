@@ -234,3 +234,30 @@ func (lsi *ListSectionItem) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// ListData beschreibt das data-JSON, das Print und PrintData ausgeben (ohne URL). Er erzeugt es nicht, ist aber
+// die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das printData neu ausgibt,
+// gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type ListData struct {
+	Sections []ListSectionData `json:"sections"`
+}
+
+// ListSectionData ist ein Abschnitt in ListData.Sections (ListSection.Print).
+type ListSectionData struct {
+	Name *string               `json:"name"`
+	Data []ListSectionItemData `json:"data"`
+}
+
+// ListSectionItemData ist ein Eintrag in ListSectionData.Data (ListSectionItem.Print).
+type ListSectionItemData struct {
+	Name         string  `json:"name"`
+	URL          string  `json:"url"`
+	Info         string  `json:"info"`
+	Icon         string  `json:"icon"`
+	IconColor    string  `json:"iconColor"`
+	IconSet      *string `json:"iconSet"`
+	HasFavorite  bool    `json:"hasFavorite"`
+	IsFavorite   bool    `json:"isFavorite"`
+	FavoriteURL  *string `json:"favoriteUrl"`
+	FavoriteHint *string `json:"favoriteHint"`
+}

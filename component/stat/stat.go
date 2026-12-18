@@ -204,3 +204,20 @@ func (s *Stat) printData(ctx *core.UiContext) map[string]any {
 
 	return data
 }
+
+// StatData beschreibt das data-JSON, das Print und PrintData ausgeben (ohne URL). Er erzeugt es nicht,
+// ist aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das
+// printData neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type StatData struct {
+	Value     any    `json:"value" jsonschema:"Kennzahl, string oder number"`
+	Label     string `json:"label"`
+	Compact   bool   `json:"compact,omitempty"`
+	Icon      string `json:"icon,omitempty"`
+	IconColor string `json:"iconColor,omitempty"`
+	Trend     *Trend `json:"trend,omitempty"`
+	Prefix    string `json:"prefix,omitempty"`
+	Suffix    string `json:"suffix,omitempty"`
+	Color     string `json:"color,omitempty"`
+	Reference string `json:"reference,omitempty"`
+	Link      string `json:"link,omitempty"`
+}

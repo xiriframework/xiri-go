@@ -32,3 +32,7 @@ func Translate(ctx *UiContext, key string) string {
 	}
 	return key
 }
+
+// ComponentJSON steht in den Data-Structs (Paket schema) für eine gedruckte Kind-Komponente {type, data, …}. Das
+// Schema prüft sie wie jede andere Komponente.
+type ComponentJSON map[string]any

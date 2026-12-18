@@ -126,3 +126,12 @@ func (g *StatGrid) printData(ctx *core.UiContext) map[string]any {
 		"stats": statsData,
 	}
 }
+
+// StatGridData beschreibt das data-JSON, das Print und PrintData ausgeben (ohne URL). Er erzeugt es nicht, ist
+// aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print/PrintData
+// neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type StatGridData struct {
+	Stats   []stat.StatData `json:"stats"`
+	Columns int             `json:"columns,omitempty"`
+	Title   string          `json:"title,omitempty"`
+}

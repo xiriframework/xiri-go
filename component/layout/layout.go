@@ -201,3 +201,39 @@ func (h *Html) Print(ctx *core.UiContext) map[string]any {
 		},
 	}
 }
+
+// HtmlData beschreibt das data-JSON, das Html.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type HtmlData struct {
+	HTML string `json:"html"`
+}
+
+// SpacerData beschreibt das data-JSON, das Spacer.Print ausgibt: immer null. Der Typ wird nur als *SpacerData
+// verwendet, damit das Schema null erlaubt. Er erzeugt nichts, ist aber die Quelle für das JSON Schema (Paket schema).
+type SpacerData struct{}
+
+// ContainerData beschreibt das data-JSON, das Container.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für
+// das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type ContainerData struct {
+	Components []core.ComponentJSON `json:"components"`
+}
+
+// HeaderData beschreibt das data-JSON, das Header.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type HeaderData struct {
+	Text  string  `json:"text"`
+	Color string  `json:"color"`
+	Size  *string `json:"size"`
+}
+
+// DividerData beschreibt das data-JSON, das Divider.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type DividerData struct {
+	Text    string `json:"text,omitempty"`
+	Icon    string `json:"icon,omitempty"`
+	Spacing string `json:"spacing,omitempty"`
+}

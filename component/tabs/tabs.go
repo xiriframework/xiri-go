@@ -227,3 +227,29 @@ func (t *Tabs) Print(ctx *core.UiContext) map[string]any {
 		"data":    data,
 	}
 }
+
+// TabsData beschreibt das data-JSON, das Tabs.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type TabsData struct {
+	Tabs              []TabData `json:"tabs"`
+	SelectedIndex     int       `json:"selectedIndex,omitempty"`
+	DynamicHeight     bool      `json:"dynamicHeight,omitempty"`
+	AnimationDuration string    `json:"animationDuration,omitempty"`
+	Lazy              bool      `json:"lazy,omitempty"`
+	Unload            bool      `json:"unload,omitempty"`
+	HeaderPosition    string    `json:"headerPosition,omitempty"`
+	AlignTabs         string    `json:"alignTabs,omitempty"`
+	StretchTabs       bool      `json:"stretchTabs,omitempty"`
+}
+
+// TabData beschreibt einen Tab, wie Tab.Print ihn ausgibt.
+type TabData struct {
+	Label     string               `json:"label"`
+	Icon      string               `json:"icon,omitempty"`
+	Disabled  bool                 `json:"disabled,omitempty"`
+	Lazy      bool                 `json:"lazy,omitempty"`
+	Unload    bool                 `json:"unload,omitempty"`
+	NoPadding bool                 `json:"noPadding,omitempty"`
+	Data      []core.ComponentJSON `json:"data"`
+}

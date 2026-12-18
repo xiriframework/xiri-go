@@ -192,3 +192,39 @@ func (c *Chat) Print(ctx *core.UiContext) map[string]any {
 	}
 	return out
 }
+
+// ChatData beschreibt das data-JSON, das Print ausgibt (mit WithPage zusätzlich die Keys von Page.Print). Er
+// erzeugt es nicht, ist aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld,
+// das Print neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type ChatData struct {
+	URL         string        `json:"url"`
+	Stream      string        `json:"stream,omitempty"`
+	Poll        int           `json:"poll,omitempty"`
+	Placeholder string        `json:"placeholder,omitempty"`
+	MaxLength   int           `json:"maxLength,omitempty"`
+	Height      string        `json:"height,omitempty"`
+	Readonly    bool          `json:"readonly,omitempty"`
+	Messages    []MessageData `json:"messages,omitempty"`
+	Cursor      string        `json:"cursor,omitempty"`
+	HasOlder    bool          `json:"hasOlder,omitempty"`
+	Activity    *ActivityData `json:"activity,omitempty"`
+}
+
+// MessageData ist eine Nachricht in ChatData.Messages (Message.print).
+type MessageData struct {
+	ID       string `json:"id"`
+	Text     string `json:"text"`
+	Time     int64  `json:"time"`
+	Format   string `json:"format,omitempty"`
+	Own      bool   `json:"own,omitempty"`
+	Status   Status `json:"status,omitempty"`
+	From     string `json:"from,omitempty"`
+	Avatar   string `json:"avatar,omitempty"`
+	ClientID string `json:"clientId,omitempty"`
+}
+
+// ActivityData ist ChatData.Activity.
+type ActivityData struct {
+	Text  string `json:"text"`
+	Since int64  `json:"since,omitempty"`
+}

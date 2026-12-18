@@ -155,3 +155,25 @@ func (ss *StepperStep) Print(ctx *core.UiContext) map[string]any {
 		"step":   ss.step,
 	}
 }
+
+// StepperData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type StepperData struct {
+	URL   string            `json:"url"`
+	Steps []StepperStepData `json:"steps"`
+}
+
+// StepperStepData beschreibt einen Schritt; buttons sind immer Zurück/Vorher und Weiter/Fertig.
+type StepperStepData struct {
+	Title string               `json:"title"`
+	Extra StepperStepExtraData `json:"extra"`
+	// ponytail: Feld-Schema je Feldtyp ist ein eigener Schritt (Plan schema-vertrag, Folgeschritt)
+	Fields  *[]map[string]any `json:"fields"`
+	Buttons []map[string]any  `json:"buttons"`
+}
+
+// StepperStepExtraData ist die Nummer des Schritts (ab 1), die xiri-ng beim Absenden mitschickt.
+type StepperStepExtraData struct {
+	Step int `json:"step"`
+}

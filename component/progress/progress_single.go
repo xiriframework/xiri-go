@@ -108,3 +108,15 @@ func (p *Progress) printData(ctx *core.UiContext) map[string]any {
 	}
 	return data
 }
+
+// ProgressData beschreibt das data-JSON, das Print und PrintData ausgeben (ohne URL). Er erzeugt es nicht, ist
+// aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das printData neu
+// ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type ProgressData struct {
+	Label         string  `json:"label"`
+	Current       int     `json:"current"`
+	Total         int     `json:"total"`
+	Value         float64 `json:"value"`
+	Color         string  `json:"color,omitempty"`
+	Indeterminate bool    `json:"indeterminate,omitempty"`
+}
