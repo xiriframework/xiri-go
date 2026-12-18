@@ -277,3 +277,30 @@ func (e *Expansion) Print(ctx *core.UiContext) map[string]any {
 		"data":    data,
 	}
 }
+
+// ExpansionData beschreibt das data-JSON, das Expansion.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für
+// das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type ExpansionData struct {
+	Panels         []PanelData `json:"panels"`
+	Multi          bool        `json:"multi,omitempty"`
+	DisplayMode    string      `json:"displayMode,omitempty"`
+	TogglePosition string      `json:"togglePosition,omitempty"`
+	HideToggle     bool        `json:"hideToggle,omitempty"`
+	Lazy           bool        `json:"lazy,omitempty"`
+	Unload         bool        `json:"unload,omitempty"`
+}
+
+// PanelData beschreibt ein Panel, wie Panel.Print es ausgibt; mit SetURL ist data leer und url gesetzt.
+type PanelData struct {
+	Title       string                `json:"title"`
+	Description string                `json:"description,omitempty"`
+	Icon        string                `json:"icon,omitempty"`
+	Disabled    bool                  `json:"disabled,omitempty"`
+	Expanded    bool                  `json:"expanded,omitempty"`
+	Lazy        bool                  `json:"lazy,omitempty"`
+	Unload      bool                  `json:"unload,omitempty"`
+	Buttons     button.ButtonLineData `json:"buttons,omitempty"`
+	URL         string                `json:"url,omitempty"`
+	Data        []map[string]any      `json:"data"`
+}

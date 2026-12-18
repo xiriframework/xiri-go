@@ -86,3 +86,12 @@ func (bl *ButtonLine) PrintButtons(ctx *core.UiContext) []map[string]any {
 	}
 	return buttonData
 }
+
+// ButtonLineData beschreibt das data-JSON, das Print und PrintData ausgeben (auch als buttons in page-header,
+// section, toolbar und expansion). Er erzeugt es nicht, ist aber die Quelle für das JSON Schema (Paket schema) und
+// die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der
+// Golden-Files fehl.
+type ButtonLineData struct {
+	Class   string           `json:"class"`
+	Buttons []map[string]any `json:"buttons"`
+}

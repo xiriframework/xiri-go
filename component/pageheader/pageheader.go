@@ -78,3 +78,14 @@ func (p *PageHeader) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// PageHeaderData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type PageHeaderData struct {
+	Title     string                `json:"title"`
+	Subtitle  string                `json:"subtitle,omitempty"`
+	Icon      string                `json:"icon,omitempty"`
+	IconColor string                `json:"iconColor,omitempty"`
+	Buttons   button.ButtonLineData `json:"buttons,omitempty"`
+}

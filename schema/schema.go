@@ -13,12 +13,14 @@ import (
 	"sync"
 
 	"github.com/google/jsonschema-go/jsonschema"
+	"github.com/xiriframework/xiri-go/component/button"
 	"github.com/xiriframework/xiri-go/component/callout"
 	"github.com/xiriframework/xiri-go/component/card"
 	"github.com/xiriframework/xiri-go/component/chat"
 	"github.com/xiriframework/xiri-go/component/core"
 	"github.com/xiriframework/xiri-go/component/descriptionlist"
 	"github.com/xiriframework/xiri-go/component/emptystate"
+	"github.com/xiriframework/xiri-go/component/expansion"
 	"github.com/xiriframework/xiri-go/component/imagetext"
 	"github.com/xiriframework/xiri-go/component/info"
 	"github.com/xiriframework/xiri-go/component/layout"
@@ -26,11 +28,15 @@ import (
 	"github.com/xiriframework/xiri-go/component/list"
 	"github.com/xiriframework/xiri-go/component/markdown"
 	"github.com/xiriframework/xiri-go/component/multistat"
+	"github.com/xiriframework/xiri-go/component/pageheader"
 	"github.com/xiriframework/xiri-go/component/progress"
+	"github.com/xiriframework/xiri-go/component/section"
 	"github.com/xiriframework/xiri-go/component/stat"
 	"github.com/xiriframework/xiri-go/component/statgrid"
 	"github.com/xiriframework/xiri-go/component/status"
+	"github.com/xiriframework/xiri-go/component/tabs"
 	"github.com/xiriframework/xiri-go/component/timeline"
+	"github.com/xiriframework/xiri-go/component/toolbar"
 )
 
 // dataTypes: Komponententyp → Struct seines data-Felds.
@@ -55,11 +61,23 @@ var dataTypes = map[string]reflect.Type{
 	"description-list": reflect.TypeFor[descriptionlist.DescriptionListData](),
 	"timeline":         reflect.TypeFor[timeline.TimelineData](),
 	"chat":             reflect.TypeFor[chat.ChatData](),
+
+	"header":      reflect.TypeFor[layout.HeaderData](),
+	"buttonline":  reflect.TypeFor[button.ButtonLineData](),
+	"tabs":        reflect.TypeFor[tabs.TabsData](),
+	"expansion":   reflect.TypeFor[expansion.ExpansionData](),
+	"toolbar":     reflect.TypeFor[toolbar.ToolbarData](),
+	"section":     reflect.TypeFor[section.SectionData](),
+	"page-header": reflect.TypeFor[pageheader.PageHeaderData](),
+	"divider":     reflect.TypeFor[layout.DividerData](),
+	"spacer":      reflect.TypeFor[*layout.SpacerData](), // data ist immer null
+	"container":   reflect.TypeFor[layout.ContainerData](),
 }
 
 // unionFields: Felder vom Go-Typ any, die nur bestimmte JSON-Typen annehmen (any ergibt sonst ein leeres Schema).
 var unionFields = map[string]map[string][]string{
-	"stat": {"value": {"string", "number"}},
+	"stat":    {"value": {"string", "number"}},
+	"toolbar": {"search": {"boolean", "object"}},
 }
 
 // lazyTypes geben mit SetURL statt der Daten nur {url, reload} aus; die Daten lädt xiri-ng nach.

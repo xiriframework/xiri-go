@@ -113,3 +113,17 @@ func (s *Section) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// SectionData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type SectionData struct {
+	Title       string                `json:"title,omitempty"`
+	Subtitle    string                `json:"subtitle,omitempty"`
+	Icon        string                `json:"icon,omitempty"`
+	IconColor   string                `json:"iconColor,omitempty"`
+	Collapsible bool                  `json:"collapsible,omitempty"`
+	Collapsed   bool                  `json:"collapsed,omitempty"`
+	Buttons     button.ButtonLineData `json:"buttons,omitempty"`
+	Components  []map[string]any      `json:"components,omitempty"`
+}

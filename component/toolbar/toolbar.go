@@ -89,3 +89,13 @@ func (t *Toolbar) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// ToolbarData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type ToolbarData struct {
+	Title   string                `json:"title,omitempty"`
+	Icon    string                `json:"icon,omitempty"`
+	Search  any                   `json:"search,omitempty" jsonschema:"true oder {placeholder}"`
+	Buttons button.ButtonLineData `json:"buttons,omitempty"`
+}

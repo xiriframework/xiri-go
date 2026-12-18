@@ -161,6 +161,31 @@ var fixtures = []struct {
 		Add("Handbuch", "/Doku/Handbuch").Icon("menu_book").Color(core.ColorPrimary).Type("link").Done()},
 	{"timeline--voll", zeitstrahlVoll()},
 	{"chat--voll", chatVoll()},
+	{"header--voll", layout.NewHeader("Geräte", core.ColorPrimary, nil, nil).WithSize("h2").WithDisplay("xcol-6")},
+	{"buttonline--voll", button.NewButtonLine("left", nil).Add(button.NewSimpleCloseButton("Schließen")).WithDisplay("xcol-6")},
+	{"tabs--voll", tabs.NewTabs().AddTab(tabs.NewTab("Allgemein").WithIcon("info").WithDisabled(false).WithLazy(true).
+		WithUnload(true).WithNoPadding(true).AddContent(stat.New(1, "Eins"))).AddTab(tabs.NewTab("Leer")).
+		WithSelectedIndex(1).WithDynamicHeight(true).WithAnimationDuration("200ms").WithLazy(true).WithUnload(true).
+		WithHeaderPosition(core.TabHeaderPositionBelow).WithAlignTabs(core.TabAlignmentCenter).WithStretchTabs(true).
+		WithDisplay("xcol-6")},
+	{"expansion--voll", expansion.NewExpansion().AddPanel(expansion.NewPanel("Details").WithDescription("Gerät 1").
+		WithIcon("info").WithDisabled(false).WithExpanded(true).WithLazy(true).WithUnload(true).
+		Buttons(button.NewButtonLine("right", nil).Add(button.NewSimpleLinkButton("Bearbeiten", url.NewUrl("/Geraet/1/Edit"), core.ColorPrimary))).
+		AddContent(stat.New(3, "Drei"))).AddPanel(expansion.NewPanel("Verlauf").SetURL(url.NewUrl("/api/Geraet/1/Verlauf"))).
+		WithMulti(true).WithDisplayMode(core.ExpansionDisplayModeFlat).WithTogglePosition(core.ExpansionTogglePositionBefore).
+		WithHideToggle(true).WithLazy(true).WithUnload(true).WithDisplay("xcol-6")},
+	{"toolbar--voll", toolbar.New().Title("Geräte").Icon("devices").Search(nil).
+		Buttons(button.NewButtonLine("right", nil).Add(button.NewSimpleLinkButton("Neu", url.NewUrl("/Geraet/Neu"), core.ColorPrimary))).
+		WithDisplay("xcol-6")},
+	{"toolbar--suche", toolbar.New().Search(new("Gerät suchen"))},
+	{"section--voll", section.New().Title("Abschnitt").Subtitle("Unterzeile").Icon("folder", core.ColorPrimary).Collapsible(false).
+		Buttons(button.NewButtonLine("right", nil).Add(button.NewSimpleLinkButton("Mehr", url.NewUrl("/Mehr"), core.ColorPrimary))).
+		Add(stat.New(4, "Vier")).WithDisplay("xcol-6")},
+	{"page-header--voll", pageheader.New("Geräte").Subtitle("Alle registrierten Geräte").Icon("devices", core.ColorPrimary).
+		Buttons(button.NewButtonLine("right", nil).Add(button.NewSimpleLinkButton("Neu", url.NewUrl("/Geraet/Neu"), core.ColorPrimary))).
+		WithDisplay("xcol-6")},
+	{"divider--voll", layout.NewDivider().Text("Details").Icon("info").Spacing("large").WithDisplay("xcol-6")},
+	{"container--voll", layout.NewContainer(new("xcol-6")).Add(stat.New(5, "Fünf")).Add(layout.NewSpacer(nil))},
 
 	// Charts
 	{"barchart", barchart.New("umsatz").Title("Umsatz").Bar("Jan", 10).Bar("Feb", 12)},
