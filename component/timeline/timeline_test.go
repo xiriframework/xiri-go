@@ -27,11 +27,11 @@ func TestNewEmpty(t *testing.T) {
 	if _, exists := result["display"]; exists {
 		t.Error("Expected display to not be present when unset")
 	}
-	if _, exists := result["orientation"]; exists {
+	if _, exists := data(result)["orientation"]; exists {
 		t.Error("Expected orientation to not be present when unset")
 	}
 
-	items, ok := result["items"].([]map[string]any)
+	items, ok := data(result)["items"].([]map[string]any)
 	if !ok {
 		t.Fatal("Expected items to be []map[string]any")
 	}
@@ -45,7 +45,7 @@ func TestAddItemMinimal(t *testing.T) {
 	tl.Add("Hello")
 
 	result := tl.Print(nil)
-	items := result["items"].([]map[string]any)
+	items := data(result)["items"].([]map[string]any)
 
 	if len(items) != 1 {
 		t.Fatalf("Expected 1 item, got %d", len(items))
@@ -69,7 +69,7 @@ func TestAddItemFull(t *testing.T) {
 		IconColor("primary")
 
 	result := tl.Print(nil)
-	item := result["items"].([]map[string]any)[0]
+	item := data(result)["items"].([]map[string]any)[0]
 
 	if item["title"] != "Order Placed" {
 		t.Errorf("Expected title 'Order Placed', got %v", item["title"])
@@ -94,8 +94,8 @@ func TestWithOrientationHorizontal(t *testing.T) {
 
 	result := tl.Print(nil)
 
-	if result["orientation"] != "horizontal" {
-		t.Errorf("Expected orientation 'horizontal', got %v", result["orientation"])
+	if data(result)["orientation"] != "horizontal" {
+		t.Errorf("Expected orientation 'horizontal', got %v", data(result)["orientation"])
 	}
 }
 
@@ -105,8 +105,8 @@ func TestWithOrientationVerticalExplicit(t *testing.T) {
 
 	result := tl.Print(nil)
 
-	if result["orientation"] != "vertical" {
-		t.Errorf("Expected orientation 'vertical' when set explicitly, got %v", result["orientation"])
+	if data(result)["orientation"] != "vertical" {
+		t.Errorf("Expected orientation 'vertical' when set explicitly, got %v", data(result)["orientation"])
 	}
 }
 
@@ -119,7 +119,7 @@ func TestWithDisplay(t *testing.T) {
 	if result["display"] != "xcol-md-6" {
 		t.Errorf("Expected display 'xcol-md-6', got %v", result["display"])
 	}
-	if _, exists := result["orientation"]; exists {
+	if _, exists := data(result)["orientation"]; exists {
 		t.Error("Expected orientation to not be present when only display is set")
 	}
 }
@@ -134,14 +134,14 @@ func TestMethodChaining(t *testing.T) {
 
 	result := tl.Print(nil)
 
-	if result["orientation"] != "horizontal" {
-		t.Errorf("Expected orientation 'horizontal', got %v", result["orientation"])
+	if data(result)["orientation"] != "horizontal" {
+		t.Errorf("Expected orientation 'horizontal', got %v", data(result)["orientation"])
 	}
 	if result["display"] != "xcol-12" {
 		t.Errorf("Expected display 'xcol-12', got %v", result["display"])
 	}
 
-	items := result["items"].([]map[string]any)
+	items := data(result)["items"].([]map[string]any)
 	if len(items) != 2 {
 		t.Fatalf("Expected 2 items, got %d", len(items))
 	}
@@ -152,7 +152,7 @@ func TestTranslation(t *testing.T) {
 	tl.Add("SCHRITT_1").Description("BESCHREIBUNG_1")
 
 	result := tl.Print(&core.UiContext{Translate: testTranslator})
-	item := result["items"].([]map[string]any)[0]
+	item := data(result)["items"].([]map[string]any)[0]
 
 	if item["title"] != "Schritt 1" {
 		t.Errorf("Expected translated title 'Schritt 1', got %v", item["title"])
@@ -163,7 +163,7 @@ func TestTranslation(t *testing.T) {
 
 	// Without translator
 	result2 := tl.Print(nil)
-	item2 := result2["items"].([]map[string]any)[0]
+	item2 := data(result2)["items"].([]map[string]any)[0]
 
 	if item2["title"] != "SCHRITT_1" {
 		t.Errorf("Expected raw key 'SCHRITT_1' without translator, got %v", item2["title"])
@@ -172,4 +172,10 @@ func TestTranslation(t *testing.T) {
 
 func TestComponentInterface(t *testing.T) {
 	var _ core.Component = New()
+}
+
+// data liefert den Inhalt unter "data": der Renderer (xiri-ng) liest settings aus obj.data.
+func data(result map[string]any) map[string]any {
+	d, _ := result["data"].(map[string]any)
+	return d
 }

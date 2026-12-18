@@ -1,0 +1,255 @@
+// Package golden_test hält das echte Print-JSON jedes Komponententyps als Datei fest.
+// xiri-ng kopiert testdata/ (npm run golden:sync) und rendert jede Datei; so fällt jede
+// Abweichung zwischen Go-Ausgabe und Angular-Renderer im Test auf.
+//
+// Nach einer gewollten JSON-Änderung: go test ./golden -update, dann in xiri-ng npm run golden:sync.
+package golden_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/xiriframework/xiri-go/component/barchart"
+	"github.com/xiriframework/xiri-go/component/bulletchart"
+	"github.com/xiriframework/xiri-go/component/button"
+	"github.com/xiriframework/xiri-go/component/calendar"
+	"github.com/xiriframework/xiri-go/component/callout"
+	"github.com/xiriframework/xiri-go/component/card"
+	"github.com/xiriframework/xiri-go/component/chat"
+	"github.com/xiriframework/xiri-go/component/core"
+	"github.com/xiriframework/xiri-go/component/descriptionlist"
+	"github.com/xiriframework/xiri-go/component/emptystate"
+	"github.com/xiriframework/xiri-go/component/expansion"
+	"github.com/xiriframework/xiri-go/component/form"
+	"github.com/xiriframework/xiri-go/component/gantt"
+	"github.com/xiriframework/xiri-go/component/gaugechart"
+	"github.com/xiriframework/xiri-go/component/heatmap"
+	"github.com/xiriframework/xiri-go/component/imagetext"
+	"github.com/xiriframework/xiri-go/component/info"
+	"github.com/xiriframework/xiri-go/component/layout"
+	"github.com/xiriframework/xiri-go/component/linechart"
+	"github.com/xiriframework/xiri-go/component/links"
+	"github.com/xiriframework/xiri-go/component/list"
+	"github.com/xiriframework/xiri-go/component/markdown"
+	"github.com/xiriframework/xiri-go/component/multistat"
+	"github.com/xiriframework/xiri-go/component/pageheader"
+	"github.com/xiriframework/xiri-go/component/piechart"
+	"github.com/xiriframework/xiri-go/component/progress"
+	"github.com/xiriframework/xiri-go/component/query"
+	"github.com/xiriframework/xiri-go/component/radarchart"
+	"github.com/xiriframework/xiri-go/component/sankey"
+	"github.com/xiriframework/xiri-go/component/scatterchart"
+	"github.com/xiriframework/xiri-go/component/section"
+	"github.com/xiriframework/xiri-go/component/stat"
+	"github.com/xiriframework/xiri-go/component/statgrid"
+	"github.com/xiriframework/xiri-go/component/status"
+	"github.com/xiriframework/xiri-go/component/stepper"
+	"github.com/xiriframework/xiri-go/component/table"
+	"github.com/xiriframework/xiri-go/component/tabs"
+	"github.com/xiriframework/xiri-go/component/tachotime"
+	"github.com/xiriframework/xiri-go/component/timeline"
+	"github.com/xiriframework/xiri-go/component/toolbar"
+	"github.com/xiriframework/xiri-go/component/tree"
+	"github.com/xiriframework/xiri-go/component/url"
+	"github.com/xiriframework/xiri-go/form/builder"
+	"github.com/xiriframework/xiri-go/form/field"
+)
+
+var update = flag.Bool("update", false, "Golden-Dateien neu schreiben")
+
+// fixtures: Name = Dateiname ohne .json. Pflicht-Fixture je Typ heißt wie der Typ,
+// weitere Varianten <type>--<variante>.
+var fixtures = []struct {
+	name string
+	c    core.Component
+}{
+	{"stat", stat.New(42, "Geräte").Icon("devices")},
+	{"card", card.NewCard(core.CardTypeTable, nil, "Übersicht", nil, nil, nil, false, false, nil).
+		Add(stat.New(7, "Offen"))},
+
+	// Data Entry
+	{"form", form.NewForm(fields(), url.NewUrl("/api/Geraet/Save"), nil,
+		[]*button.Button{button.NewSimpleFormButton("Speichern", url.NewUrl("/api/Geraet/Save"))}, nil, nil)},
+	{"query", query.NewQueryWithFields(fields(), url.NewUrl("/api/Geraet/Liste"), nil, nil, nil)},
+	{"stepper", mustStepper()},
+
+	// Data Display
+	{"table", geraeteTabelle()},
+	{"links", links.New().Header("Weiterführend").
+		Add(button.NewSimpleLinkButton("Dokumentation", url.NewUrl("/Doku"), core.ColorPrimary))},
+	{"list", list.NewList(nil, nil).AddSection(list.NewListSection(nil, nil).
+		AddItem(list.NewSimpleListSectionItem("Gerät 1", "online", url.NewUrl("/Geraet/1"), "devices", core.ColorSuccess)))},
+	{"infopoint", info.NewInfoPoint("Seriennummer", "tag", "primary", nil, nil, nil, nil, nil, nil).WithSubtext("SN-4711")},
+	{"imagetext", imagetext.New("/assets/sample-preview.svg", "Vorschau des Berichts").Header("Bericht")},
+	{"infotext", info.NewInfoText("Daten werden stündlich aktualisiert.", nil)},
+	{"markdown", markdown.New("## Hinweis\n\nDas ist **fett** und `code`.")},
+	{"html", layout.NewHtml("<p>Freies <b>HTML</b></p>", nil)},
+	{"stat-grid", statgrid.New().Title("Kennzahlen").Columns(2).Add(stat.New(12, "Online")).Add(stat.New(3, "Offline"))},
+	{"multi-stat", multistat.New().Title("Flotte").Add(stat.New(40, "Fahrzeuge")).Add(stat.New("98 %", "Verfügbar"))},
+	{"description-list", descriptionlist.New().Add("Hersteller", "ACME").Done().Add("Baujahr", "2024").Done()},
+	{"timeline", zeitstrahl()},
+	{"chat", unterhaltung()},
+
+	// Layout & Navigation
+	{"header", layout.NewHeader("Geräte", core.ColorPrimary, nil, nil)},
+	{"buttonline", button.NewButtonLine("right", nil).Add(button.NewSimpleCloseButton("Schließen"))},
+	{"tabs", tabs.NewTabs().AddTab(tabs.NewTab("Allgemein").AddContent(stat.New(1, "Eins"))).
+		AddTab(tabs.NewTab("Details").AddContent(stat.New(2, "Zwei")))},
+	{"expansion", expansion.NewExpansion().AddPanel(expansion.NewPanel("Details").AddContent(stat.New(3, "Drei")))},
+	{"toolbar", toolbar.New().Title("Geräte").Icon("devices")},
+	{"section", section.New().Title("Abschnitt").Add(stat.New(4, "Vier"))},
+	{"page-header", pageheader.New("Geräte").Subtitle("Alle registrierten Geräte")},
+	{"divider", layout.NewDivider().Text("Details")},
+	{"spacer", layout.NewSpacer(nil)},
+	{"container", layout.NewContainer(nil).Add(stat.New(5, "Fünf"))},
+
+	// Feedback & Status
+	{"status", status.New("Online").Tone(status.ToneSuccess)},
+	{"callout", callout.New("info", "Wartung am Freitag ab 18 Uhr.").Title("Hinweis")},
+	{"empty-state", emptystate.New("inbox", core.ColorPrimary, "Keine Einträge").WithDescription("Lege ein Gerät an.")},
+	{"progress", progress.NewProgress(3, 10, "Schritte")},
+	{"multiprogress", progress.NewMultiProgress("Status", 3, false, nil).
+		AddLine("Offen", 3, core.ColorWarning, nil).AddLine("Erledigt", 7, core.ColorSuccess, nil)},
+
+	// Charts
+	{"barchart", barchart.New("umsatz").Title("Umsatz").Bar("Jan", 10).Bar("Feb", 12)},
+	{"linechart", linechart.New("verlauf").XLabels("Jan", "Feb", "Mär").Line("Umsatz", []float64{1, 3, 2}).Done()},
+	{"piechart", piechart.New("anteil").Slice("A", 3, core.ColorPrimary).Slice("B", 1, core.ColorSuccess)},
+	{"gaugechart", gaugechart.New("auslastung").Value(42).Range(0, 100).Label("Auslastung")},
+	{"bulletchart", bulletchart.New("ziel").Value(70).Target(80).Max(100).Label("Ziel")},
+	{"heatmap", heatmap.New("last").XLabels("Mo", "Di").YLabels("Früh", "Spät").Cell(0, 0, 1).Cell(1, 1, 4)},
+	{"calendar", calendar.New("tage").Year("2026").Cell("2026-01-05", 3).Cell("2026-01-06", 5)},
+	{"tree", tree.New("org").Root(tree.NewNode("Firma").AppendChild(tree.NewNode("Werk").WithValue(1)))},
+	{"sankey", sankey.New("fluss").Node("Quelle", core.ColorPrimary).Node("Ziel", core.ColorSuccess).Link("Quelle", "Ziel", 5)},
+	{"gantt", gantt.New("plan").Rows("Bau").Task(0, "Fundament", 1767225600000, 1767830400000, core.ColorPrimary)},
+	{"radarchart", radarchart.New("profil").Indicator("Tempo", 100).Indicator("Kraft", 100).Indicator("Ausdauer", 100).
+		Series("Team", core.ColorPrimary, 60, 80, 70)},
+	{"scatterchart", scatterchart.New("punkte").Axes("Gewicht", "Größe").
+		Series("Messung", core.ColorPrimary, scatterchart.Point{X: 70, Y: 175}, scatterchart.Point{X: 80, Y: 182})},
+
+	// Ohne Renderer in xiri-ng: Host-Apps zeichnen tachotime per eigenem Template.
+	{"tachotime", tachotime.NewTachoTime("Woche", []tachotime.TachoTimeDay{}, nil)},
+}
+
+func fields() []map[string]any {
+	f, err := builder.NewFormBuilder(nil).
+		AddField(field.NewTextField("name", "Name", true, "Gerät 1")).
+		AddField(field.NewIntField("anzahl", "Anzahl", false, 2)).
+		BuildAddForDisplay()
+	if err != nil {
+		panic(err)
+	}
+	return f
+}
+
+func mustStepper() *stepper.Stepper {
+	s, err := stepper.NewStepper(url.NewUrl("/api/Assistent"), 2, []string{"Daten", "Bestätigen"},
+		[][]map[string]any{fields(), {}}, "Zurück", "Weiter", "Fertig", nil)
+	if err != nil {
+		panic(err)
+	}
+	return s
+}
+
+type geraet struct {
+	ID   int64
+	Name string
+}
+
+func geraeteTabelle() *table.Table[geraet] {
+	b := table.NewBuilder[geraet]()
+	b.TextField("name", "Name", func(g geraet) string { return g.Name })
+	t := b.Build()
+	t.SetData([]geraet{{1, "Gerät 1"}, {2, "Gerät 2"}})
+	return t
+}
+
+func zeitstrahl() *timeline.Timeline {
+	tl := timeline.New()
+	tl.Add("Angelegt").Description("Gerät registriert").Datetime("2026-12-01 09:00")
+	tl.Add("Gewartet").Datetime("2026-12-15 14:30")
+	return tl
+}
+
+func render(t *testing.T, c core.Component) []byte {
+	t.Helper()
+	b, err := json.MarshalIndent(c.Print(nil), "", "\t")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return append(b, '\n')
+}
+
+func TestGolden(t *testing.T) {
+	for _, f := range fixtures {
+		got := render(t, f.c)
+		path := filepath.Join("testdata", f.name+".json")
+		if *update {
+			if err := os.WriteFile(path, got, 0o644); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		want, err := os.ReadFile(path)
+		if err != nil {
+			t.Errorf("%s: %v (go test ./golden -update)", f.name, err)
+			continue
+		}
+		if !bytes.Equal(got, want) {
+			t.Errorf("%s: Golden weicht ab, go test ./golden -update\n--- got\n%s", f.name, got)
+		}
+	}
+}
+
+// Jeder Typ, den xiri-go ausgibt, braucht eine Pflicht-Fixture mit seinem Namen.
+func TestGoldenCoversAllTypes(t *testing.T) {
+	byName := map[string]core.Component{}
+	for _, f := range fixtures {
+		byName[f.name] = f.c
+	}
+	var missing []string
+	for _, typ := range core.ComponentTypes() {
+		c, ok := byName[typ]
+		if !ok {
+			missing = append(missing, typ)
+			continue
+		}
+		if got := c.Print(nil)["type"]; got != typ {
+			t.Errorf("Fixture %s gibt type %v aus", typ, got)
+		}
+	}
+	if len(missing) > 0 {
+		t.Errorf("Fixture fehlt für: %s", strings.Join(missing, ", "))
+	}
+}
+
+func unterhaltung() *chat.Chat {
+	p := chat.NewPage("")
+	p.Add("m1", "Hallo, ist das Gerät online?", time.Date(2026, 12, 18, 9, 0, 0, 0, time.UTC)).From("Anna")
+	p.Add("m2", "Ja, seit 8 Uhr.", time.Date(2026, 12, 18, 9, 1, 0, 0, time.UTC)).Own()
+	return chat.New("/api/Chat/1").WithPage(p)
+}
+
+// Jede Datei in testdata/ gehört zu einer Fixture: eine verwaiste Datei würde xiri-ng weiter ein
+// Format rendern lassen, das Go nicht mehr ausgibt.
+func TestGoldenNoOrphans(t *testing.T) {
+	names := map[string]bool{}
+	for _, f := range fixtures {
+		names[f.name+".json"] = true
+	}
+	files, err := filepath.Glob(filepath.Join("testdata", "*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range files {
+		if !names[filepath.Base(path)] {
+			t.Errorf("%s hat keine Fixture: löschen oder Fixture ergänzen", path)
+		}
+	}
+}
