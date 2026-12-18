@@ -137,8 +137,8 @@ type LazyData struct {
 	Reload *bool  `json:"reload,omitempty"`
 }
 
-// Document baut das Schema: je Typ ein Zweig {type: const, data: $ref}. Typen ohne Data-Struct sind
-// vorerst nur über ihren Namen bekannt (data beliebig), bis sie migriert sind.
+// Document baut das Schema: je Typ ein Zweig {type: const, data: $ref}. Jeder Typ aus core.ComponentTypes()
+// braucht einen Data-Struct in dataTypes.
 func Document() (*jsonschema.Schema, error) {
 	defs := map[string]*jsonschema.Schema{}
 	lazy, err := jsonschema.For[LazyData](nil)
@@ -148,12 +148,10 @@ func Document() (*jsonschema.Schema, error) {
 	defs["lazy"] = lazy
 
 	var branches []*jsonschema.Schema
-	var untyped []any
 	for _, typ := range core.ComponentTypes() {
 		t, ok := dataTypes[typ]
 		if !ok {
-			untyped = append(untyped, typ)
-			continue
+			return nil, fmt.Errorf("%s hat keinen Data-Struct in dataTypes", typ)
 		}
 		s, err := jsonschema.ForType(t, nil)
 		if err != nil {
@@ -176,9 +174,6 @@ func Document() (*jsonschema.Schema, error) {
 		}
 		branches = append(branches, envelope(&jsonschema.Schema{Const: jsonschema.Ptr[any](typ)}, data))
 	}
-	if len(untyped) > 0 {
-		branches = append(branches, envelope(&jsonschema.Schema{Enum: untyped}, nil))
-	}
 	return &jsonschema.Schema{
 		Schema: "https://json-schema.org/draft/2020-12/schema",
 		Title:  "xiri component",
@@ -188,12 +183,11 @@ func Document() (*jsonschema.Schema, error) {
 }
 
 func envelope(typ, data *jsonschema.Schema) *jsonschema.Schema {
-	s := &jsonschema.Schema{Type: "object", Properties: map[string]*jsonschema.Schema{"type": typ}, Required: []string{"type"}}
-	if data != nil {
-		s.Properties["data"] = data
-		s.Required = append(s.Required, "data")
+	return &jsonschema.Schema{
+		Type:       "object",
+		Properties: map[string]*jsonschema.Schema{"type": typ, "data": data},
+		Required:   []string{"type", "data"},
 	}
-	return s
 }
 
 var resolved = sync.OnceValues(func() (*jsonschema.Resolved, error) {

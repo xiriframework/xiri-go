@@ -11,6 +11,7 @@ import (
 	"flag"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -60,6 +61,7 @@ import (
 	"github.com/xiriframework/xiri-go/form/builder"
 	"github.com/xiriframework/xiri-go/form/field"
 	"github.com/xiriframework/xiri-go/protocol"
+	"github.com/xiriframework/xiri-go/types/locale"
 )
 
 var update = flag.Bool("update", false, "Golden-Dateien neu schreiben")
@@ -456,6 +458,29 @@ func TestGoldenNoOrphans(t *testing.T) {
 	for _, path := range files {
 		if !names[filepath.Base(path)] {
 			t.Errorf("%s hat keine Fixture: löschen oder Fixture ergänzen", path)
+		}
+	}
+}
+
+// Mit Kontext (Locale, Übersetzer) muss Print dieselben Keys ausgeben wie mit nil: das Schema beschreibt beide.
+func TestPrintWithContextKeepsKeys(t *testing.T) {
+	ctx := &core.UiContext{Locale: locale.De, Translate: func(key string) string { return "übersetzt:" + key }}
+	keys := func(m map[string]any) []string {
+		var k []string
+		for key, v := range m {
+			k = append(k, key)
+			if data, ok := v.(map[string]any); ok && key == "data" {
+				for dk := range data {
+					k = append(k, "data."+dk)
+				}
+			}
+		}
+		slices.Sort(k)
+		return k
+	}
+	for _, f := range fixtures {
+		if got, want := keys(f.c.Print(ctx)), keys(f.c.Print(nil)); !slices.Equal(got, want) {
+			t.Errorf("%s: Keys mit Kontext %v, ohne %v", f.name, got, want)
 		}
 	}
 }

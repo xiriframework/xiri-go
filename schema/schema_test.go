@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/xiriframework/xiri-go/component/core"
 )
 
 var update = flag.Bool("update", false, "xiri.schema.json neu schreiben")
@@ -51,6 +53,14 @@ func TestEveryGoldenValidates(t *testing.T) {
 		}
 		if err := Validate(b); err != nil {
 			t.Errorf("%s: %v", filepath.Base(path), err)
+		}
+	}
+}
+
+func TestAllTypesHaveData(t *testing.T) {
+	for _, typ := range core.ComponentTypes() {
+		if _, ok := dataTypes[typ]; !ok {
+			t.Errorf("%s hat keinen Data-Struct in dataTypes", typ)
 		}
 	}
 }
