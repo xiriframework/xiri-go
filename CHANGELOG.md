@@ -13,6 +13,9 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
   den Header `X-Xiri-Protocol` auf jede Antwort setzt und per `Access-Control-Expose-Headers` auch für
   Cross-Origin-Frontends lesbar macht. xiri-ng warnt im Dev-Modus, wenn die Versionen abweichen.
   Optional: ohne Middleware ändert sich nichts.
+- **Paket `schema`: JSON Schema aller Komponententypen.** Je Typ ein Struct `<Name>Data` (z. B. `stat.StatData`),
+  der das `data`-JSON von `Print` beschreibt; `schema/xiri.schema.json` und `schema.Validate`. `Print` und
+  `PrintData` sind unverändert.
 - **Golden-Files (`golden/`):** das echte `Print`-JSON jedes Komponententyps als Testdatei, gegen die xiri-ng rendert.
 
 ### Fixed
