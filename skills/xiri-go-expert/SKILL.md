@@ -16,6 +16,8 @@ FormGroup/Builder → *.Print(ctx *core.UiContext) → map[string]any → JSON �
 ```
 
 - **HTTP:** Echo v4 · **ORM:** GORM · **UiContext** per Request
+- **Protokollversion:** `e.Use(protocol.Middleware())` setzt `X-Xiri-Protocol`; xiri-ng warnt mit `xiriProtocolInterceptor`
+  im Dev-Modus bei Abweichung. Ein Breaking Change am JSON erhöht `protocol.Version` (und `XIRI_PROTOCOL_VERSION` in xiri-ng).
 - **Typische Projekt-Convention:** Die meisten Projekte wrappen `echo.Context` + `UiContext` in einen eigenen Web-Context-Helper (z. B. `wc := webcontext.GetWebContext(ctx)`), der die xiri-go-`response.*`-Funktionen und Error-Codes dünn kapselt. Erwartetes Interface:
   - Daten/Pages: `Page(p)`, `Data(comp)`, `Dialog(dlg)` — `Data(...)` handled CSV/Excel-Export automatisch (Content-Type + Disposition aus `response.DataResult.Type`).
   - Navigation/Refresh: `Goto(url)`, `RefreshPage()`, `RefreshTable()`, `Done()`
