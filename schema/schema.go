@@ -13,7 +13,10 @@ import (
 	"sync"
 
 	"github.com/google/jsonschema-go/jsonschema"
+	"github.com/xiriframework/xiri-go/component/barchart"
+	"github.com/xiriframework/xiri-go/component/bulletchart"
 	"github.com/xiriframework/xiri-go/component/button"
+	"github.com/xiriframework/xiri-go/component/calendar"
 	"github.com/xiriframework/xiri-go/component/callout"
 	"github.com/xiriframework/xiri-go/component/card"
 	"github.com/xiriframework/xiri-go/component/chat"
@@ -21,15 +24,23 @@ import (
 	"github.com/xiriframework/xiri-go/component/descriptionlist"
 	"github.com/xiriframework/xiri-go/component/emptystate"
 	"github.com/xiriframework/xiri-go/component/expansion"
+	"github.com/xiriframework/xiri-go/component/gantt"
+	"github.com/xiriframework/xiri-go/component/gaugechart"
+	"github.com/xiriframework/xiri-go/component/heatmap"
 	"github.com/xiriframework/xiri-go/component/imagetext"
 	"github.com/xiriframework/xiri-go/component/info"
 	"github.com/xiriframework/xiri-go/component/layout"
+	"github.com/xiriframework/xiri-go/component/linechart"
 	"github.com/xiriframework/xiri-go/component/links"
 	"github.com/xiriframework/xiri-go/component/list"
 	"github.com/xiriframework/xiri-go/component/markdown"
 	"github.com/xiriframework/xiri-go/component/multistat"
 	"github.com/xiriframework/xiri-go/component/pageheader"
+	"github.com/xiriframework/xiri-go/component/piechart"
 	"github.com/xiriframework/xiri-go/component/progress"
+	"github.com/xiriframework/xiri-go/component/radarchart"
+	"github.com/xiriframework/xiri-go/component/sankey"
+	"github.com/xiriframework/xiri-go/component/scatterchart"
 	"github.com/xiriframework/xiri-go/component/section"
 	"github.com/xiriframework/xiri-go/component/stat"
 	"github.com/xiriframework/xiri-go/component/statgrid"
@@ -72,16 +83,30 @@ var dataTypes = map[string]reflect.Type{
 	"divider":     reflect.TypeFor[layout.DividerData](),
 	"spacer":      reflect.TypeFor[*layout.SpacerData](), // data ist immer null
 	"container":   reflect.TypeFor[layout.ContainerData](),
+
+	"barchart":     reflect.TypeFor[barchart.BarChartData](),
+	"linechart":    reflect.TypeFor[linechart.LineChartData](),
+	"piechart":     reflect.TypeFor[piechart.PieChartData](),
+	"gaugechart":   reflect.TypeFor[gaugechart.GaugeChartData](),
+	"bulletchart":  reflect.TypeFor[bulletchart.BulletChartData](),
+	"heatmap":      reflect.TypeFor[heatmap.HeatmapData](),
+	"calendar":     reflect.TypeFor[calendar.CalendarData](),
+	"sankey":       reflect.TypeFor[sankey.SankeyData](),
+	"gantt":        reflect.TypeFor[gantt.GanttData](),
+	"radarchart":   reflect.TypeFor[radarchart.RadarChartData](),
+	"scatterchart": reflect.TypeFor[scatterchart.ScatterChartData](),
 }
 
 // unionFields: Felder vom Go-Typ any, die nur bestimmte JSON-Typen annehmen (any ergibt sonst ein leeres Schema).
 var unionFields = map[string]map[string][]string{
-	"stat":    {"value": {"string", "number"}},
-	"toolbar": {"search": {"boolean", "object"}},
+	"stat":     {"value": {"string", "number"}},
+	"toolbar":  {"search": {"boolean", "object"}},
+	"calendar": {"range": {"string", "array"}},
 }
 
 // lazyTypes geben mit SetURL statt der Daten nur {url, reload} aus; die Daten lädt xiri-ng nach.
-var lazyTypes = []string{"stat", "progress", "multiprogress", "list", "stat-grid", "multi-stat"}
+var lazyTypes = []string{"stat", "progress", "multiprogress", "list", "stat-grid", "multi-stat",
+	"barchart", "linechart", "piechart", "gaugechart", "bulletchart", "heatmap", "calendar", "sankey", "gantt"}
 
 // lazyExtra: Keys aus dem Data-Struct, die eine Komponente mit SetURL zusätzlich zu {url, reload} ausgibt.
 // Fund: MultiProgress.Print gibt im URL-Modus auch header aus (und reload als null statt weggelassen).

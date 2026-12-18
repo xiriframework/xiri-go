@@ -202,6 +202,41 @@ var fixtures = []struct {
 		Series("Team", core.ColorPrimary, 60, 80, 70)},
 	{"scatterchart", scatterchart.New("punkte").Axes("Gewicht", "Größe").
 		Series("Messung", core.ColorPrimary, scatterchart.Point{X: 70, Y: 175}, scatterchart.Point{X: 80, Y: 182})},
+	{"barchart--voll", barchart.New("umsatz").Title("Umsatz").BarNamed("Jan", "Jänner", 10).Link(url.NewUrl("/Umsatz/1")).LabelText("10 €").
+		Bar("Feb", 12).ShowValues().WithLabelPosition(barchart.LabelPositionInside).Horizontal().YAxis(0, 20).XLabelRotate(45).
+		Color(core.ColorPrimary).Compact().WithDisplay("xcol-6")},
+	{"barchart--gestapelt", barchart.New("last").Mode(barchart.ModeStacked).
+		StackedBarNamed("Mo", "Montag", barchart.SegNamed(3, "Grün", core.ColorSuccess), barchart.Seg(1, core.ColorError)).
+		Link(url.NewUrl("/Last/Mo")).LabelText("4h")},
+	{"barchart--heatmap", barchart.New("motor").Mode(barchart.ModeHeatmap).PointNamed(1767225600000, "Start", 2).
+		Link(url.NewUrl("/Motor/1")).Point(1767229200000, 1)},
+	{"barchart--url", barchart.New("umsatz").SetURL(url.NewUrl("/api/Umsatz")).WithReload(true)},
+	{"linechart--voll", linechart.New("verlauf").Title("Verlauf").XLabels("Jan", "Feb").Line("Ist", []float64{1, 2}).
+		Color(core.ColorPrimary).Dashed().Area().Done().YAxis(0, 5).Smooth().XLabelRotate(45).Color(core.ColorSecondary).
+		Compact().WithDisplay("xcol-6")},
+	{"linechart--url", linechart.New("verlauf").SetURL(url.NewUrl("/api/Verlauf")).WithReload(true)},
+	{"piechart--voll", piechart.New("anteil").Title("Anteil").Slice("A", 3, "").Donut().NightingaleArea().Compact().WithDisplay("xcol-6")},
+	{"piechart--url", piechart.New("anteil").SetURL(url.NewUrl("/api/Anteil")).WithReload(true)},
+	{"gaugechart--voll", gaugechart.New("auslastung").Title("Auslastung").Value(42).Color(core.ColorWarning).Compact().WithDisplay("xcol-6")},
+	{"gaugechart--url", gaugechart.New("auslastung").SetURL(url.NewUrl("/api/Auslastung")).WithReload(true)},
+	{"bulletchart--voll", bulletchart.New("ziel").Title("Ziel").Value(70).Color(core.ColorSuccess).Compact().WithDisplay("xcol-6")},
+	{"bulletchart--url", bulletchart.New("ziel").SetURL(url.NewUrl("/api/Ziel")).WithReload(true)},
+	{"heatmap--voll", heatmap.New("last").Title("Last").XLabels("Mo").YLabels("Früh").Cell(0, 0, 1).Range(0, 10).
+		ColorRange("#eee", "#609").ShowValues().XLabelRotate(45).Compact().WithDisplay("xcol-6")},
+	{"heatmap--url", heatmap.New("last").SetURL(url.NewUrl("/api/Last")).WithReload(true)},
+	{"calendar--voll", calendar.New("tage").Title("Tage").Range("2026-01-01", "2026-03-31").Cell("2026-01-05", 3).MinMax(0, 10).
+		ColorRange("#eee", "#060").CellSize(12).Compact().WithDisplay("xcol-6")},
+	{"calendar--url", calendar.New("tage").SetURL(url.NewUrl("/api/Tage")).WithReload(true)},
+	{"sankey--voll", sankey.New("fluss").Title("Fluss").Node("Quelle", "").Node("Ziel", "").Link("Quelle", "Ziel", 5).Vertical().
+		Compact().WithDisplay("xcol-6")},
+	{"sankey--url", sankey.New("fluss").SetURL(url.NewUrl("/api/Fluss")).WithReload(true)},
+	{"gantt--voll", gantt.New("plan").Title("Plan").Rows("Bau").Task(0, "Fundament", 1767225600000, 1767830400000, "").
+		XRange(1767225600000, 1769904000000).Compact().WithDisplay("xcol-6")},
+	{"gantt--url", gantt.New("plan").SetURL(url.NewUrl("/api/Plan")).WithReload(true)},
+	{"radarchart--voll", radarchart.New("profil").Title("Profil").Indicator("Tempo", 0).Series("Team", "", 60).Area().Compact().
+		WithDisplay("xcol-6")},
+	{"scatterchart--voll", scatterchart.New("punkte").Title("Punkte").Series("Messung", "", scatterchart.P(70, 175, "Anna")).
+		Compact().WithDisplay("xcol-6")},
 
 	// Ohne Renderer in xiri-ng: Host-Apps zeichnen tachotime per eigenem Template.
 	{"tachotime", tachotime.NewTachoTime("Woche", []tachotime.TachoTimeDay{}, nil)},
