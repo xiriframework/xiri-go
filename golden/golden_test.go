@@ -71,6 +71,9 @@ var fixtures = []struct {
 	c    core.Component
 }{
 	{"stat", stat.New(42, "Geräte").Icon("devices")},
+	{"stat--voll", stat.New("98 %", "Verfügbarkeit").Icon("speed").IconColor("success").SetTrend(1.5, stat.TrendUp).
+		Prefix("≈").Suffix(" %").Color("primary").Reference("Vormonat").Link(url.NewUrl("/Verfuegbarkeit")).Compact()},
+	{"stat--url", stat.New(0, "Geräte").SetURL(url.NewUrl("/api/Stat/Geraete")).WithReload(true)},
 	{"card", card.NewCard(core.CardTypeTable, nil, "Übersicht", nil, nil, nil, false, false, nil).
 		Add(stat.New(7, "Offen"))},
 
