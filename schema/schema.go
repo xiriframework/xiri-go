@@ -6,11 +6,9 @@
 package schema
 
 import (
-	"encoding/json"
 	"fmt"
 	"reflect"
 	"slices"
-	"sync"
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/xiriframework/xiri-go/component/barchart"
@@ -198,25 +196,4 @@ func envelope(typ, data *jsonschema.Schema) *jsonschema.Schema {
 		Properties: map[string]*jsonschema.Schema{"type": typ, "data": data},
 		Required:   []string{"type", "data"},
 	}
-}
-
-var resolved = sync.OnceValues(func() (*jsonschema.Resolved, error) {
-	doc, err := Document()
-	if err != nil {
-		return nil, err
-	}
-	return doc.Resolve(nil)
-})
-
-// Validate prüft eine Komponente (JSON-Objekt) gegen das Schema.
-func Validate(component []byte) error {
-	rs, err := resolved()
-	if err != nil {
-		return err
-	}
-	var v any
-	if err := json.Unmarshal(component, &v); err != nil {
-		return fmt.Errorf("kein gültiges JSON: %w", err)
-	}
-	return rs.Validate(v)
 }
