@@ -59,6 +59,7 @@ import (
 	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/form/builder"
 	"github.com/xiriframework/xiri-go/form/field"
+	"github.com/xiriframework/xiri-go/protocol"
 )
 
 var update = flag.Bool("update", false, "Golden-Dateien neu schreiben")
@@ -177,34 +178,44 @@ func zeitstrahl() *timeline.Timeline {
 	return tl
 }
 
-func render(t *testing.T, c core.Component) []byte {
+func render(t *testing.T, v any) []byte {
 	t.Helper()
-	b, err := json.MarshalIndent(c.Print(nil), "", "\t")
+	b, err := json.MarshalIndent(v, "", "\t")
 	if err != nil {
 		t.Fatal(err)
 	}
 	return append(b, '\n')
 }
 
+// compare vergleicht got mit testdata/<name>.json; mit -update schreibt es die Datei neu.
+func compare(t *testing.T, name string, got []byte) {
+	t.Helper()
+	path := filepath.Join("testdata", name+".json")
+	if *update {
+		if err := os.WriteFile(path, got, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return
+	}
+	want, err := os.ReadFile(path)
+	if err != nil {
+		t.Errorf("%s: %v (go test ./golden -update)", name, err)
+		return
+	}
+	if !bytes.Equal(got, want) {
+		t.Errorf("%s: Golden weicht ab, go test ./golden -update\n--- got\n%s", name, got)
+	}
+}
+
 func TestGolden(t *testing.T) {
 	for _, f := range fixtures {
-		got := render(t, f.c)
-		path := filepath.Join("testdata", f.name+".json")
-		if *update {
-			if err := os.WriteFile(path, got, 0o644); err != nil {
-				t.Fatal(err)
-			}
-			continue
-		}
-		want, err := os.ReadFile(path)
-		if err != nil {
-			t.Errorf("%s: %v (go test ./golden -update)", f.name, err)
-			continue
-		}
-		if !bytes.Equal(got, want) {
-			t.Errorf("%s: Golden weicht ab, go test ./golden -update\n--- got\n%s", f.name, got)
-		}
+		compare(t, f.name, render(t, f.c.Print(nil)))
 	}
+}
+
+// meta.json trägt die Protokollversion; xiri-ng prüft sie gegen XIRI_PROTOCOL_VERSION.
+func TestGoldenMeta(t *testing.T) {
+	compare(t, "meta", render(t, map[string]any{"protocol": protocol.Version}))
 }
 
 // Jeder Typ, den xiri-go ausgibt, braucht eine Pflicht-Fixture mit seinem Namen.
@@ -239,7 +250,7 @@ func unterhaltung() *chat.Chat {
 // Jede Datei in testdata/ gehört zu einer Fixture: eine verwaiste Datei würde xiri-ng weiter ein
 // Format rendern lassen, das Go nicht mehr ausgibt.
 func TestGoldenNoOrphans(t *testing.T) {
-	names := map[string]bool{}
+	names := map[string]bool{"meta.json": true}
 	for _, f := range fixtures {
 		names[f.name+".json"] = true
 	}
