@@ -6,6 +6,7 @@
 package schema
 
 import (
+	_ "embed"
 	"fmt"
 	"reflect"
 	"slices"
@@ -197,3 +198,9 @@ func envelope(typ, data *jsonschema.Schema) *jsonschema.Schema {
 		Required:   []string{"type", "data"},
 	}
 }
+
+// JSON ist das Schema als Datei (xiri.schema.json), etwa zum Ausliefern an Agenten. TestSchemaGolden hält es
+// gleich mit Document.
+//
+//go:embed xiri.schema.json
+var JSON []byte
