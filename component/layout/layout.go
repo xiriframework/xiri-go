@@ -201,3 +201,10 @@ func (h *Html) Print(ctx *core.UiContext) map[string]any {
 		},
 	}
 }
+
+// HtmlData beschreibt das data-JSON, das Html.Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type HtmlData struct {
+	HTML string `json:"html"`
+}

@@ -110,3 +110,20 @@ func (t *Timeline) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// TimelineData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type TimelineData struct {
+	Items       []ItemData `json:"items"`
+	Orientation string     `json:"orientation,omitempty"`
+}
+
+// ItemData ist ein Eintrag in TimelineData.Items.
+type ItemData struct {
+	Title       string `json:"title"`
+	Description string `json:"description,omitempty"`
+	Datetime    string `json:"datetime,omitempty"`
+	Icon        string `json:"icon,omitempty"`
+	IconColor   string `json:"iconColor,omitempty"`
+}

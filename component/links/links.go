@@ -100,3 +100,15 @@ func (l *Links) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// LinksData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type LinksData struct {
+	Data            []map[string]any `json:"data"`
+	Header          string           `json:"header,omitempty"`
+	HeaderSub       string           `json:"headerSub,omitempty"`
+	HeaderIcon      string           `json:"headerIcon,omitempty"`
+	HeaderIconColor string           `json:"headerIconColor,omitempty"`
+	Compact         bool             `json:"compact,omitempty"`
+}

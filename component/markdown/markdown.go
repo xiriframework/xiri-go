@@ -26,3 +26,10 @@ func (m *Markdown) Print(_ *core.UiContext) map[string]any {
 	}
 	return out
 }
+
+// MarkdownData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type MarkdownData struct {
+	Text string `json:"text"`
+}

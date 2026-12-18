@@ -149,3 +149,14 @@ func (m *MultiStat) addHeader(ctx *core.UiContext, data map[string]any) {
 func (m *MultiStat) DataResponse(ctx *core.UiContext) response.DataResult {
 	return response.NewJSONDataResult(m.PrintData(ctx))
 }
+
+// MultiStatData beschreibt das data-JSON, das Print und PrintData ausgeben (ohne URL). Er erzeugt es nicht, ist
+// aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das printData oder
+// addHeader neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type MultiStatData struct {
+	Items         []stat.StatData `json:"items"`
+	Title         string          `json:"title,omitempty"`
+	Icon          string          `json:"icon,omitempty"`
+	IconColor     string          `json:"iconColor,omitempty"`
+	VerticalItems bool            `json:"verticalItems,omitempty"`
+}

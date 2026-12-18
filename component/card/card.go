@@ -354,3 +354,31 @@ func (c *Card) printData(ctx *core.UiContext) map[string]any {
 
 	return data
 }
+
+// CardData beschreibt das data-JSON, das Print und PrintData ausgeben; mit SetURL nur die Header-Keys plus url und
+// reload. Er erzeugt es nicht, ist aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng.
+// Ein Feld, das printHeader/printData neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der
+// Golden-Files fehl.
+type CardData struct {
+	Header          string           `json:"header"`
+	HeaderSub       *string          `json:"headerSub"`
+	HeaderIcon      *string          `json:"headerIcon"`
+	HeaderIconColor *string          `json:"headerIconColor"`
+	Type            string           `json:"type"`
+	ButtonsTop      *map[string]any  `json:"buttonsTop"`
+	ButtonsBottom   *map[string]any  `json:"buttonsBottom"`
+	Collapsible     bool             `json:"collapsible,omitempty"`
+	Collapsed       bool             `json:"collapsed,omitempty"`
+	MaxHeight       string           `json:"maxHeight,omitempty"`
+	Padding         string           `json:"padding,omitempty"`
+	Flat            bool             `json:"flat,omitempty"`
+	URL             string           `json:"url,omitempty"`
+	Reload          bool             `json:"reload,omitempty"`
+	Components      []map[string]any `json:"components,omitempty"`
+	Fields          any              `json:"fields,omitempty" jsonschema:"Spalten-Definitionen der Tabelle"`
+	Data            any              `json:"data,omitempty" jsonschema:"Tabellenzeilen"`
+	Dense           bool             `json:"dense,omitempty"`
+	ForceMinWidth   bool             `json:"forceMinWidth,omitempty"`
+	ShowHeader      bool             `json:"showHeader,omitempty"`
+	Content         any              `json:"content,omitempty" jsonschema:"Inhalt bei CardType ungleich table"`
+}

@@ -131,6 +131,36 @@ var fixtures = []struct {
 	{"multiprogress--voll", progress.NewMultiProgress("Status", 1, true, nil).AddLine("Offen", 3, core.ColorWarning, nil).
 		AddLine("Erledigt", 7, core.ColorSuccess, nil).AddTotal("Gesamt", nil, core.ColorPrimary, nil).Compact().WithDisplay("xcol-6")},
 	{"multiprogress--url", progress.NewMultiProgress("Status", 3, false, nil).SetURL(url.NewUrl("/api/Status/Verteilung"))},
+	{"card--voll", card.NewCardList("Details", card.NewCardListContent([]card.CardListContentLine{{Name: "Status", Content: "Aktiv"}})).
+		WithHeaderSub("Gerät 1").WithHeaderIcon("info").WithHeaderIconColor("primary").WithTranslate(true).WithForceMinWidth(true).
+		WithTableHeader().ButtonTop(button.NewSimpleLinkButton("Bearbeiten", url.NewUrl("/Geraet/1/Edit"), core.ColorPrimary)).
+		ButtonBottom(button.NewSimpleLinkButton("Alle", url.NewUrl("/Geraet"), core.ColorPrimary)).WithCollapsed(true).
+		WithMaxHeight("300px").WithPadding("sm").WithFlat(true).WithDisplay("xcol-6")},
+	{"card--url", card.NewCard(core.CardTypeTable, nil, "Übersicht", nil, nil, nil, false, false, nil).
+		SetURL(url.NewUrl("/api/Card/Uebersicht")).WithReload(true).WithCollapsible(true)},
+	{"card--inhalt", card.NewCard(core.CardType("text"), "Freier Inhalt", "Notiz", nil, nil, nil, false, false, nil)},
+	{"links--voll", links.New().Header("Weiterführend").HeaderSub("Hilfe").HeaderIcon("link", core.ColorPrimary).Compact().
+		Add(button.NewSimpleLinkButton("Dokumentation", url.NewUrl("/Doku"), core.ColorPrimary)).WithDisplay("xcol-6")},
+	{"list--voll", list.NewList(nil, nil).AddSection(list.NewListSection(nil, nil).WithName("Favoriten").
+		AddItem(list.NewSimpleListSectionItem("Gerät 1", "online", url.NewUrl("/Geraet/1"), "devices", core.ColorSuccess).
+			WithIconSet("material").WithFavorite(true, url.NewUrl("/api/Favorit/1"), "Favorit"))).WithDisplay("xcol-6")},
+	{"list--url", list.NewList(nil, nil).SetURL(url.NewUrl("/api/Liste")).WithReload(true)},
+	{"infopoint--voll", info.NewInfoPoint("Seriennummer", "tag", "primary", nil, nil, nil, nil, nil, nil).WithSubtext("SN-4711").
+		WithUrl("/Geraet/1").WithUrlParams(map[string]string{"tab": "info"}).WithIconSet("material").WithDense(true).Compact().
+		WithHtml().WithDisplay("xcol-6")},
+	{"imagetext--voll", imagetext.New("/assets/sample-preview.svg", "Vorschau des Berichts").Header("Bericht").HeaderSub("Mai").
+		HeaderIcon("image", core.ColorPrimary).Compact().WithDisplay("xcol-6")},
+	{"infotext--voll", info.NewInfoText("Daten werden <b>stündlich</b> aktualisiert.", nil).WithHtml().WithDisplay("xcol-6")},
+	{"stat-grid--voll", statgrid.New().Title("Kennzahlen").Columns(3).Add(stat.New(12, "Online").Icon("wifi")).WithDisplay("xcol-6")},
+	{"stat-grid--url", statgrid.New().Title("Kennzahlen").Columns(2).SetURL(url.NewUrl("/api/Kennzahlen")).WithReload(true)},
+	{"multi-stat--voll", multistat.New().Title("Flotte").Icon("local_shipping").IconColor("primary").VerticalItems().
+		Add(stat.New(40, "Fahrzeuge")).WithDisplay("xcol-6")},
+	{"multi-stat--url", multistat.New().Title("Flotte").Icon("local_shipping").IconColor("primary").VerticalItems().
+		SetURL(url.NewUrl("/api/Flotte")).WithReload(true)},
+	{"description-list--voll", descriptionlist.New().Columns(2).Layout("stacked").WithDisplay("xcol-6").
+		Add("Handbuch", "/Doku/Handbuch").Icon("menu_book").Color(core.ColorPrimary).Type("link").Done()},
+	{"timeline--voll", zeitstrahlVoll()},
+	{"chat--voll", chatVoll()},
 
 	// Charts
 	{"barchart", barchart.New("umsatz").Title("Umsatz").Bar("Jan", 10).Bar("Feb", 12)},
@@ -189,6 +219,12 @@ func zeitstrahl() *timeline.Timeline {
 	tl := timeline.New()
 	tl.Add("Angelegt").Description("Gerät registriert").Datetime("2026-12-01 09:00")
 	tl.Add("Gewartet").Datetime("2026-12-15 14:30")
+	return tl
+}
+
+func zeitstrahlVoll() *timeline.Timeline {
+	tl := timeline.New().WithOrientation(core.TimelineOrientationHorizontal).WithDisplay("xcol-6")
+	tl.Add("Angelegt").Description("Gerät registriert").Datetime("2026-12-01 09:00").Icon("add").IconColor("primary")
 	return tl
 }
 
@@ -259,6 +295,14 @@ func unterhaltung() *chat.Chat {
 	p.Add("m1", "Hallo, ist das Gerät online?", time.Date(2026, 12, 18, 9, 0, 0, 0, time.UTC)).From("Anna")
 	p.Add("m2", "Ja, seit 8 Uhr.", time.Date(2026, 12, 18, 9, 1, 0, 0, time.UTC)).Own()
 	return chat.New("/api/Chat/1").WithPage(p)
+}
+
+func chatVoll() *chat.Chat {
+	p := chat.NewPage("c1").HasOlder(true).Activity("Agent arbeitet", time.Date(2026, 12, 18, 9, 2, 0, 0, time.UTC))
+	p.Add("m1", "Hallo", time.Date(2026, 12, 18, 9, 0, 0, 0, time.UTC)).From("Anna").Avatar("/avatar/anna.png")
+	p.Add("m2", "**Ja**", time.Date(2026, 12, 18, 9, 1, 0, 0, time.UTC)).Own().Status(chat.Read).ClientID("c-1").Markdown()
+	return chat.New("/api/Chat/1").WithStream("/api/Chat/1/Stream").WithPoll(5).WithPlaceholder("Nachricht").WithMaxLength(500).
+		WithHeight("100%").ReadOnly().WithDisplay("xcol-6").WithPage(p)
 }
 
 // Jede Datei in testdata/ gehört zu einer Fixture: eine verwaiste Datei würde xiri-ng weiter ein

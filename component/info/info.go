@@ -169,3 +169,25 @@ func (ip *InfoPoint) Print(ctx *core.UiContext) map[string]any {
 		"data":    data,
 	}
 }
+
+// InfoTextData beschreibt das data-JSON von InfoText.Print, InfoPointData das von InfoPoint.Print. Sie erzeugen
+// es nicht, sind aber die Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das
+// Print neu ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type InfoTextData struct {
+	Text string `json:"text"`
+	HTML bool   `json:"html,omitempty"`
+}
+
+// InfoPointData: siehe InfoTextData.
+type InfoPointData struct {
+	Info      string             `json:"info"`
+	Text      *string            `json:"text"`
+	Icon      string             `json:"icon"`
+	IconColor string             `json:"iconColor"`
+	IconSet   *string            `json:"iconSet"`
+	URL       *string            `json:"url"`
+	URLParams *map[string]string `json:"urlParams"`
+	Dense     *bool              `json:"dense"`
+	Compact   bool               `json:"compact,omitempty"`
+	HTML      bool               `json:"html,omitempty"`
+}

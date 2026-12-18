@@ -89,3 +89,16 @@ func (i *ImageText) Print(ctx *core.UiContext) map[string]any {
 
 	return result
 }
+
+// ImageTextData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type ImageTextData struct {
+	URL             string `json:"url"`
+	Info            string `json:"info"`
+	Header          string `json:"header,omitempty"`
+	HeaderSub       string `json:"headerSub,omitempty"`
+	HeaderIcon      string `json:"headerIcon,omitempty"`
+	HeaderIconColor string `json:"headerIconColor,omitempty"`
+	Compact         bool   `json:"compact,omitempty"`
+}

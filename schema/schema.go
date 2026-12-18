@@ -14,11 +14,23 @@ import (
 
 	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/xiriframework/xiri-go/component/callout"
+	"github.com/xiriframework/xiri-go/component/card"
+	"github.com/xiriframework/xiri-go/component/chat"
 	"github.com/xiriframework/xiri-go/component/core"
+	"github.com/xiriframework/xiri-go/component/descriptionlist"
 	"github.com/xiriframework/xiri-go/component/emptystate"
+	"github.com/xiriframework/xiri-go/component/imagetext"
+	"github.com/xiriframework/xiri-go/component/info"
+	"github.com/xiriframework/xiri-go/component/layout"
+	"github.com/xiriframework/xiri-go/component/links"
+	"github.com/xiriframework/xiri-go/component/list"
+	"github.com/xiriframework/xiri-go/component/markdown"
+	"github.com/xiriframework/xiri-go/component/multistat"
 	"github.com/xiriframework/xiri-go/component/progress"
 	"github.com/xiriframework/xiri-go/component/stat"
+	"github.com/xiriframework/xiri-go/component/statgrid"
 	"github.com/xiriframework/xiri-go/component/status"
+	"github.com/xiriframework/xiri-go/component/timeline"
 )
 
 // dataTypes: Komponententyp → Struct seines data-Felds.
@@ -29,6 +41,20 @@ var dataTypes = map[string]reflect.Type{
 	"empty-state":   reflect.TypeFor[emptystate.EmptyStateData](),
 	"progress":      reflect.TypeFor[progress.ProgressData](),
 	"multiprogress": reflect.TypeFor[progress.MultiProgressData](),
+
+	"card":             reflect.TypeFor[card.CardData](),
+	"links":            reflect.TypeFor[links.LinksData](),
+	"list":             reflect.TypeFor[list.ListData](),
+	"infopoint":        reflect.TypeFor[info.InfoPointData](),
+	"imagetext":        reflect.TypeFor[imagetext.ImageTextData](),
+	"infotext":         reflect.TypeFor[info.InfoTextData](),
+	"markdown":         reflect.TypeFor[markdown.MarkdownData](),
+	"html":             reflect.TypeFor[layout.HtmlData](),
+	"stat-grid":        reflect.TypeFor[statgrid.StatGridData](),
+	"multi-stat":       reflect.TypeFor[multistat.MultiStatData](),
+	"description-list": reflect.TypeFor[descriptionlist.DescriptionListData](),
+	"timeline":         reflect.TypeFor[timeline.TimelineData](),
+	"chat":             reflect.TypeFor[chat.ChatData](),
 }
 
 // unionFields: Felder vom Go-Typ any, die nur bestimmte JSON-Typen annehmen (any ergibt sonst ein leeres Schema).
@@ -37,11 +63,17 @@ var unionFields = map[string]map[string][]string{
 }
 
 // lazyTypes geben mit SetURL statt der Daten nur {url, reload} aus; die Daten lädt xiri-ng nach.
-var lazyTypes = []string{"stat", "progress", "multiprogress"}
+var lazyTypes = []string{"stat", "progress", "multiprogress", "list", "stat-grid", "multi-stat"}
 
 // lazyExtra: Keys aus dem Data-Struct, die eine Komponente mit SetURL zusätzlich zu {url, reload} ausgibt.
 // Fund: MultiProgress.Print gibt im URL-Modus auch header aus (und reload als null statt weggelassen).
-var lazyExtra = map[string][]string{"multiprogress": {"header"}}
+// Fund: StatGrid.Print gibt im URL-Modus stats als null aus, dazu columns und title.
+// Fund: MultiStat.Print gibt im URL-Modus items als null aus, dazu den Header (gewollt: bleibt beim Laden sichtbar).
+var lazyExtra = map[string][]string{
+	"multiprogress": {"header"},
+	"stat-grid":     {"stats", "columns", "title"},
+	"multi-stat":    {"items", "title", "icon", "iconColor", "verticalItems"},
+}
 
 // LazyData ist das data-Feld einer Komponente mit SetURL.
 type LazyData struct {
