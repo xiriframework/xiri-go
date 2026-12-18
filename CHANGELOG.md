@@ -7,6 +7,13 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **`component/timeline`: `Print()` liefert die Einträge unter `data`.** Bisher standen `items` und `orientation`
+  auf oberster Ebene; xiri-ng liest `obj.data` und brach beim Rendern mit einem TypeError ab. Jetzt
+  `{"type":"timeline","data":{"items":[…],"orientation":…},"display":…}` wie bei allen anderen Komponenten.
+  Gefunden durch die neuen Golden-Files.
+
 ## [0.10.1]
 
 ### Changed

@@ -93,17 +93,19 @@ func (t *Timeline) Print(ctx *core.UiContext) map[string]any {
 		items[idx] = entry
 	}
 
-	result := map[string]any{
-		"type":  "timeline",
+	data := map[string]any{
 		"items": items,
 	}
-
-	if t.display != "" {
-		result["display"] = t.display
+	if t.orientation != "" {
+		data["orientation"] = string(t.orientation)
 	}
 
-	if t.orientation != "" {
-		result["orientation"] = string(t.orientation)
+	result := map[string]any{
+		"type": "timeline",
+		"data": data,
+	}
+	if t.display != "" {
+		result["display"] = t.display
 	}
 
 	return result

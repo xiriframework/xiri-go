@@ -13,7 +13,7 @@ func TestAddPointerStableAfterRealloc(t *testing.T) {
 	first.Icon("star")
 
 	out := tl.Print(nil)
-	items := out["items"].([]map[string]any)
+	items := data(out)["items"].([]map[string]any)
 	if items[0]["icon"] != "star" {
 		t.Errorf("first item icon = %v, want %q (stale pointer after realloc)", items[0]["icon"], "star")
 	}
