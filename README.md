@@ -99,6 +99,23 @@ shell from a single prompt — no need to read the full API by hand.
 - Go 1.26+
 - [Echo v4](https://github.com/labstack/echo) (for HTTP response helpers)
 
+## Protokollversion
+
+xiri-go und xiri-ng versionieren unabhängig. Ob sie zusammenpassen, entscheidet die **Protokollversion** des JSON-Formats:
+`protocol.Version` in Go, `XIRI_PROTOCOL_VERSION` in xiri-ng. Sie steigt nur bei einem Breaking Change am JSON (Feld
+entfernt oder umbenannt, Bedeutung geändert). Neue optionale Felder und neue Komponententypen erhöhen sie nicht.
+
+Optional meldet das Backend seine Version über den Header `X-Xiri-Protocol`; xiri-ng warnt dann im Dev-Modus bei einer
+Abweichung (`xiriProtocolInterceptor`):
+
+```go
+e.Use(protocol.Middleware())
+```
+
+| Protokoll | xiri-go | xiri-ng |
+|---|---|---|
+| 1 | ab dem ersten Release mit Paket `protocol` (nach v0.10.1) | ab dem ersten Release mit `XIRI_PROTOCOL_VERSION` (nach 0.10.8) |
+
 ## MCP: die App für Agenten öffnen
 
 Das Paket `mcp` stellt jede Xiri-App als [MCP](https://modelcontextprotocol.io)-Server bereit,
