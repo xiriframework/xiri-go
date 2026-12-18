@@ -13,7 +13,7 @@ type Icon struct {
 }
 
 // NewIcon creates a new icon component with required parameters
-// Optional parameters can be set using builder methods: WithHint(), WithOptions()
+// Optional parameters can be set using builder methods: WithHint(), WithData()
 //
 // Order: icon, hint, color. Siblings order these differently (e.g. NewTableButton: icon, u, hint,
 // color; FieldBuilder.AddButton: icon, color, hint), and core.Color accepts any string literal.
@@ -38,7 +38,7 @@ func (i *Icon) WithHint(hint string) *Icon {
 
 // WithData sets the custom payload rendered under the explicit top-level
 // "data" key. Calling with a nil or empty map omits the "data" key entirely.
-// If both WithData and WithOption("data", …) are set, WithData wins.
+// If options passed to NewIcon contain "data" too, WithData wins.
 func (i *Icon) WithData(payload map[string]any) *Icon {
 	i.data = payload
 	return i
@@ -58,7 +58,7 @@ func (i *Icon) Print(ctx *core.UiContext) map[string]any {
 	}
 
 	// Add custom payload under the explicit "data" key (only if non-empty);
-	// overrides any options["data"] set via legacy WithOption("data", …).
+	// overrides any options["data"] passed to NewIcon.
 	if len(i.data) > 0 {
 		data["data"] = i.data
 	}

@@ -23,6 +23,7 @@ Vor 1.0 entfernt; alle waren als deprecated markiert.
   `query` im Tabellen-JSON entfallen ebenfalls.
 - **`formatter.FormatTimestampFullDate`:** `FormatTimestampDateTime` verwenden.
 - **`field.ModelField.Filter`:** `Params` verwenden.
+- **`table.FieldMetaTypeText2`:** ersatzlos. Seit den `Text2…Field` liefert kein Feld mehr den Typ `text2`.
 
 ### Changed
 

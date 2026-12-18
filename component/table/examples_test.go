@@ -28,7 +28,7 @@ import (
 type DeviceTableRow struct {
 	ID          int64
 	Name        string
-	NameLine2   string // For Text2 field
+	NameLine2   string // second line for multi-value examples
 	IMEI        string
 	DistanceKm  float64
 	SpeedKmh    float64
@@ -42,7 +42,7 @@ type DeviceTableRow struct {
 	URL         string
 	LinkText    string // For Link field display text
 	Notes       string
-	// Fields for Text2 variant examples
+	// Fields for multi-value examples
 	TripsToday  int
 	TotalTrips  int
 	FuelCurrent float64

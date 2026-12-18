@@ -271,8 +271,7 @@ func TestButton_TextTypeWithoutHint_DoesNotWarn(t *testing.T) {
 }
 
 // hide is part of the XiriButton contract the frontend honours; without a
-// setter it would only be reachable through the deprecated WithOption escape
-// hatch.
+// setter it would only be reachable through the WithOption escape hatch.
 func TestButton_WithHide_AddsHideKey(t *testing.T) {
 	btn := button.NewSimpleApiButton("Go", url.NewUrl("/x"), core.ColorPrimary).WithHide(true)
 

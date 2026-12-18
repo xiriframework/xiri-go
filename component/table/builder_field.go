@@ -159,7 +159,7 @@ func (fb *FieldBuilder) WithButtonTarget(key int, target string) *FieldBuilder {
 }
 
 // WithDecimals sets the number of decimal places for numeric fields.
-// This is used with Float, Distance, Pressure, Speed, and Text2 numeric field types.
+// This is used with Float, Distance, Pressure, Speed, FloatN, DistanceN and SpeedN fields.
 //
 // Example:
 //
