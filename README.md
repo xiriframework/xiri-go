@@ -112,6 +112,10 @@ Abweichung (`xiriProtocolInterceptor`):
 e.Use(protocol.Middleware())
 ```
 
+Die Middleware gibt den Header per `Access-Control-Expose-Headers` frei, damit der Browser ihn auch bei einem Backend
+auf anderer Origin lesen darf. Wer in Echos CORS-Middleware eigene `ExposeHeaders` setzt, nimmt `protocol.Header` dort
+auf; sonst sieht xiri-ng den Header nicht und bleibt still.
+
 | Protokoll | xiri-go | xiri-ng |
 |---|---|---|
 | 1 | ab dem ersten Release mit Paket `protocol` (nach v0.10.1) | ab dem ersten Release mit `XIRI_PROTOCOL_VERSION` (nach 0.10.8) |

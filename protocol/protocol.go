@@ -19,12 +19,17 @@ const Version = 1
 // Header ist der Response-Header, über den das Backend seine Protokollversion meldet.
 const Header = "X-Xiri-Protocol"
 
-// Middleware setzt den Header auf jede Antwort, auch auf Fehlerantworten.
+// Middleware setzt den Header auf jede Antwort, auch auf Fehlerantworten. Sie gibt ihn außerdem per
+// Access-Control-Expose-Headers frei, damit der Browser ihn bei einem Backend auf anderer Origin lesen darf.
+// Wer in Echos CORS-Middleware eigene ExposeHeaders setzt, muss Header dort aufnehmen: die CORS-Middleware
+// überschreibt den Eintrag, wenn sie nach dieser läuft.
 func Middleware() echo.MiddlewareFunc {
 	value := strconv.Itoa(Version)
 	return func(next echo.HandlerFunc) echo.HandlerFunc {
 		return func(c echo.Context) error {
-			c.Response().Header().Set(Header, value)
+			h := c.Response().Header()
+			h.Set(Header, value)
+			h.Add(echo.HeaderAccessControlExposeHeaders, Header)
 			return next(c)
 		}
 	}
