@@ -81,3 +81,14 @@ func (es *EmptyState) printData(ctx *core.UiContext) map[string]any {
 
 	return data
 }
+
+// EmptyStateData beschreibt das data-JSON, das Print und PrintData ausgeben. Er erzeugt es nicht, ist aber die
+// Quelle für das JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das printData neu ausgibt,
+// gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type EmptyStateData struct {
+	Icon        string         `json:"icon"`
+	IconColor   string         `json:"iconColor"`
+	Title       string         `json:"title"`
+	Description string         `json:"description,omitempty"`
+	Button      map[string]any `json:"button,omitempty"`
+}

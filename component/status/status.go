@@ -97,3 +97,15 @@ func (s *Status) Print(ctx *core.UiContext) map[string]any {
 		"data": data,
 	}
 }
+
+// StatusData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type StatusData struct {
+	Label     string  `json:"label"`
+	Tone      Tone    `json:"tone,omitempty"`
+	Variant   Variant `json:"variant,omitempty"`
+	Icon      string  `json:"icon,omitempty"`
+	Hint      string  `json:"hint,omitempty"`
+	AriaLabel string  `json:"ariaLabel,omitempty"`
+}

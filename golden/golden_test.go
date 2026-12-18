@@ -120,6 +120,17 @@ var fixtures = []struct {
 	{"progress", progress.NewProgress(3, 10, "Schritte")},
 	{"multiprogress", progress.NewMultiProgress("Status", 3, false, nil).
 		AddLine("Offen", 3, core.ColorWarning, nil).AddLine("Erledigt", 7, core.ColorSuccess, nil)},
+	{"status--voll", status.New("Wartung").Tone(status.ToneWarning).Variant(status.VariantDot).Icon("build").
+		Hint("Seit 10 Uhr").AriaLabel("Status: Wartung")},
+	{"callout--voll", callout.New("warning", "Zertifikat läuft ab.").Title("Achtung").Icon("warning").
+		AddAction(button.NewSimpleLinkButton("Erneuern", url.NewUrl("/Zertifikat"), core.ColorPrimary)).Dismissible().Compact()},
+	{"empty-state--voll", emptystate.New("inbox", core.ColorPrimary, "Keine Einträge").WithDescription("Lege ein Gerät an.").
+		WithButton(button.NewSimpleLinkButton("Gerät anlegen", url.NewUrl("/Geraet/Neu"), core.ColorPrimary)).WithDisplay("xcol-6")},
+	{"progress--voll", progress.NewProgress(0, 0, "Import").Color(core.ColorSuccess).Indeterminate().WithDisplay("xcol-6")},
+	{"progress--url", progress.NewProgress(0, 0, "Import").SetURL(url.NewUrl("/api/Import/Fortschritt")).WithReload(true)},
+	{"multiprogress--voll", progress.NewMultiProgress("Status", 1, true, nil).AddLine("Offen", 3, core.ColorWarning, nil).
+		AddLine("Erledigt", 7, core.ColorSuccess, nil).AddTotal("Gesamt", nil, core.ColorPrimary, nil).Compact().WithDisplay("xcol-6")},
+	{"multiprogress--url", progress.NewMultiProgress("Status", 3, false, nil).SetURL(url.NewUrl("/api/Status/Verteilung"))},
 
 	// Charts
 	{"barchart", barchart.New("umsatz").Title("Umsatz").Bar("Jan", 10).Bar("Feb", 12)},

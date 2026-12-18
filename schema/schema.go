@@ -13,13 +13,22 @@ import (
 	"sync"
 
 	"github.com/google/jsonschema-go/jsonschema"
+	"github.com/xiriframework/xiri-go/component/callout"
 	"github.com/xiriframework/xiri-go/component/core"
+	"github.com/xiriframework/xiri-go/component/emptystate"
+	"github.com/xiriframework/xiri-go/component/progress"
 	"github.com/xiriframework/xiri-go/component/stat"
+	"github.com/xiriframework/xiri-go/component/status"
 )
 
 // dataTypes: Komponententyp → Struct seines data-Felds.
 var dataTypes = map[string]reflect.Type{
-	"stat": reflect.TypeFor[stat.StatData](),
+	"stat":          reflect.TypeFor[stat.StatData](),
+	"status":        reflect.TypeFor[status.StatusData](),
+	"callout":       reflect.TypeFor[callout.CalloutData](),
+	"empty-state":   reflect.TypeFor[emptystate.EmptyStateData](),
+	"progress":      reflect.TypeFor[progress.ProgressData](),
+	"multiprogress": reflect.TypeFor[progress.MultiProgressData](),
 }
 
 // unionFields: Felder vom Go-Typ any, die nur bestimmte JSON-Typen annehmen (any ergibt sonst ein leeres Schema).
@@ -28,7 +37,11 @@ var unionFields = map[string]map[string][]string{
 }
 
 // lazyTypes geben mit SetURL statt der Daten nur {url, reload} aus; die Daten lädt xiri-ng nach.
-var lazyTypes = []string{"stat"}
+var lazyTypes = []string{"stat", "progress", "multiprogress"}
+
+// lazyExtra: Keys aus dem Data-Struct, die eine Komponente mit SetURL zusätzlich zu {url, reload} ausgibt.
+// Fund: MultiProgress.Print gibt im URL-Modus auch header aus (und reload als null statt weggelassen).
+var lazyExtra = map[string][]string{"multiprogress": {"header"}}
 
 // LazyData ist das data-Feld einer Komponente mit SetURL.
 type LazyData struct {
@@ -64,7 +77,14 @@ func Document() (*jsonschema.Schema, error) {
 		defs[typ] = s
 		data := &jsonschema.Schema{Ref: "#/$defs/" + typ}
 		if slices.Contains(lazyTypes, typ) {
-			data = &jsonschema.Schema{AnyOf: []*jsonschema.Schema{data, {Ref: "#/$defs/lazy"}}}
+			l := &jsonschema.Schema{Ref: "#/$defs/lazy"}
+			if extra := lazyExtra[typ]; extra != nil {
+				l = lazy.CloneSchemas()
+				for _, k := range extra {
+					l.Properties[k] = s.Properties[k].CloneSchemas()
+				}
+			}
+			data = &jsonschema.Schema{AnyOf: []*jsonschema.Schema{data, l}}
 		}
 		branches = append(branches, envelope(&jsonschema.Schema{Const: jsonschema.Ptr[any](typ)}, data))
 	}
