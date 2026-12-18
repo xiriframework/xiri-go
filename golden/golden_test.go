@@ -235,3 +235,21 @@ func unterhaltung() *chat.Chat {
 	p.Add("m2", "Ja, seit 8 Uhr.", time.Date(2026, 12, 18, 9, 1, 0, 0, time.UTC)).Own()
 	return chat.New("/api/Chat/1").WithPage(p)
 }
+
+// Jede Datei in testdata/ gehört zu einer Fixture: eine verwaiste Datei würde xiri-ng weiter ein
+// Format rendern lassen, das Go nicht mehr ausgibt.
+func TestGoldenNoOrphans(t *testing.T) {
+	names := map[string]bool{}
+	for _, f := range fixtures {
+		names[f.name+".json"] = true
+	}
+	files, err := filepath.Glob(filepath.Join("testdata", "*.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range files {
+		if !names[filepath.Base(path)] {
+			t.Errorf("%s hat keine Fixture: löschen oder Fixture ergänzen", path)
+		}
+	}
+}
