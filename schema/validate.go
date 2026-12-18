@@ -78,13 +78,15 @@ func (c *checker) component(ptr string, v any) {
 		c.add(ptr, fmt.Sprintf("Komponente muss ein Objekt {type, data} sein, ist %s", jsonType(v)))
 		return
 	}
-	typ, _ := m["type"].(string)
-	if m["type"] == nil {
+	raw, ok := m["type"]
+	if !ok {
 		c.add(ptr+"/type", "fehlt")
 		return
 	}
+	typ, _ := raw.(string)
 	if !slices.Contains(core.ComponentTypes(), typ) {
-		c.add(ptr+"/type", fmt.Sprintf("unbekannter Typ %q", m["type"]))
+		shown, _ := json.Marshal(raw)
+		c.add(ptr+"/type", "unbekannter Typ "+string(shown))
 		return
 	}
 	data, ok := m["data"]
@@ -140,21 +142,38 @@ func (c *checker) walk(s *jsonschema.Schema, v any, ptr string) {
 	}
 }
 
-// anyOf: gültig, wenn ein Zweig passt; sonst zählen die Verstöße des Zweigs, der am wenigsten hat (bei data mit
-// SetURL also je nach Inhalt der Lade- oder der Daten-Zweig).
+// anyOf: gültig, wenn ein Zweig passt; sonst zählen die Verstöße des Zweigs, der am wenigsten hat, bei Gleichstand
+// der, der mehr Keys des JSON kennt (bei data mit SetURL also je nach Inhalt der Lade- oder der Daten-Zweig).
 func (c *checker) anyOf(s *jsonschema.Schema, v any, ptr string) {
 	var best []string
-	for i, b := range s.AnyOf {
+	bestKnown := -1
+	for _, b := range s.AnyOf {
 		sub := &checker{defs: c.defs}
 		sub.walk(b, v, ptr)
 		if len(sub.violations) == 0 {
 			return
 		}
-		if i == 0 || len(sub.violations) < len(best) {
-			best = sub.violations
+		known := c.knownKeys(b, v)
+		if bestKnown < 0 || len(sub.violations) < len(best) || len(sub.violations) == len(best) && known > bestKnown {
+			best, bestKnown = sub.violations, known
 		}
 	}
 	c.violations = append(c.violations, best...)
+}
+
+// knownKeys zählt die Keys von v, die das Schema s als Property kennt.
+func (c *checker) knownKeys(s *jsonschema.Schema, v any) int {
+	if s.Ref != "" && s.Ref != componentRef {
+		s = c.defs[strings.TrimPrefix(s.Ref, "#/$defs/")]
+	}
+	m, _ := v.(map[string]any)
+	n := 0
+	for k := range m {
+		if _, ok := s.Properties[k]; ok {
+			n++
+		}
+	}
+	return n
 }
 
 var levels sync.Map // *jsonschema.Schema → *jsonschema.Resolved

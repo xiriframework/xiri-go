@@ -21,6 +21,7 @@ func TestValidate(t *testing.T) {
 	}{
 		{"gültiges Golden", string(stat), nil},
 		{"Seite mit gültigem Golden", "[" + string(stat) + "]", nil},
+		{"leere Seite", "[]", nil},
 		{"Pflichtfeld fehlt", "[" + bad + "]", []string{"/0/data: ", "value"}},
 		{"unbekannter Typ", `{"type":"nope"}`, []string{"/type: ", `"nope"`}},
 		{"kein JSON", `{`, []string{"JSON"}},
@@ -30,6 +31,10 @@ func TestValidate(t *testing.T) {
 			`{"type":"stat","data":{"label":"x","value":1}},{"type":"stat","data":{"label":"x","value":1,"foo":2}}]}}]`,
 			[]string{"/1/data/components/1/data: ", "foo"}},
 		{"Nachladen mit fremdem Feld", `{"type":"stat","data":{"url":"/x","label":"y"}}`, []string{"/data: "}},
+		{"Nachladen mit falschem Typ", `{"type":"stat","data":{"url":5}}`, []string{"/data/url: "}},
+		{"Nachladen mit falschem reload", `{"type":"stat","data":{"url":"/x","reload":"y"}}`, []string{"/data/reload: "}},
+		{"type keine Zeichenkette", `{"type":5,"data":{}}`, []string{"/type: unbekannter Typ 5"}},
+		{"type null", `{"type":null,"data":{}}`, []string{"/type: unbekannter Typ null"}},
 		{"viele Fehler", many, []string{"/19/data", "… und 10 weitere"}},
 	} {
 		err := Validate([]byte(c.page))
