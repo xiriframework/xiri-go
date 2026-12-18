@@ -26,6 +26,8 @@ Vor 1.0 entfernt; alle waren als deprecated markiert.
 
 ### Changed
 
+- **Stabilitätsregel ab 1.0** (README „Stabilität“); `release.sh` prüft die Versionsnummer per `gorelease` gegen
+  den letzten Tag.
 - **`Button.WithOptions` und `Button.WithOption` sind nicht mehr deprecated.** Sie bleiben für strukturelle
   Top-Level-Felder; Custom-Payload gehört weiter in `WithData`.
 

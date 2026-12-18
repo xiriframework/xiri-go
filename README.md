@@ -99,6 +99,18 @@ shell from a single prompt — no need to read the full API by hand.
 - Go 1.26+
 - [Echo v4](https://github.com/labstack/echo) (for HTTP response helpers)
 
+## Stabilität
+
+Ab 1.0 gilt [Semantic Versioning](https://semver.org/lang/de/):
+
+- **Stabil** sind alle exportierten Namen außerhalb von `internal/` und das JSON-Protokoll gemäß `X-Xiri-Protocol`.
+- **Patch** behebt nur Fehler. **Minor** fügt nur hinzu; Altes wird höchstens als deprecated markiert.
+  **Major** entfernt oder benennt um. In Go heißt das ein neuer Modulpfad (`github.com/xiriframework/xiri-go/v2`).
+- Was deprecated ist, bleibt bis zum nächsten Major bestehen. Der `Deprecated:`-Kommentar nennt den Ersatz.
+
+`release.sh` prüft das mit [`gorelease`](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) gegen den letzten
+Tag und bricht ab, wenn die Versionsnummer nicht zur API-Änderung passt.
+
 ## Protokollversion
 
 xiri-go und xiri-ng versionieren unabhängig. Ob sie zusammenpassen, entscheidet die **Protokollversion** des JSON-Formats:
