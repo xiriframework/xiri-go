@@ -113,3 +113,14 @@ func (f *Form) Print(ctx *core.UiContext) map[string]any {
 		},
 	}
 }
+
+// FormData beschreibt das data-JSON, das Print ausgibt. Er erzeugt es nicht, ist aber die Quelle für das
+// JSON Schema (Paket schema) und die TS-Typen in xiri-ng. Ein Feld, das Print neu ausgibt, gehört hier dazu;
+// sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type FormData struct {
+	Header *string `json:"header"`
+	URL    string  `json:"url"`
+	// ponytail: Feld-Schema je Feldtyp ist ein eigener Schritt (Plan schema-vertrag, Folgeschritt)
+	Fields  *[]map[string]any `json:"fields"`
+	Buttons []map[string]any  `json:"buttons"`
+}

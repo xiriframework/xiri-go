@@ -82,9 +82,16 @@ var fixtures = []struct {
 		[]*button.Button{button.NewSimpleFormButton("Speichern", url.NewUrl("/api/Geraet/Save"))}, nil, nil)},
 	{"query", query.NewQueryWithFields(fields(), url.NewUrl("/api/Geraet/Liste"), nil, nil, nil)},
 	{"stepper", mustStepper()},
+	{"form--voll", form.NewForm(fields(), url.NewUrl("/api/Geraet/Save"), new("Gerät bearbeiten"), nil, new("xcol-6"), nil)},
+	{"query--voll", query.NewQueryWithFields(fields(), url.NewUrl("/api/Geraet/Liste"),
+		button.NewButtonLine("right", nil).Add(button.NewSimpleLinkButton("Neu", url.NewUrl("/Geraet/Neu"), core.ColorPrimary)),
+		new("geraete"), map[string]any{"mandant": 1}).Add(stat.New(6, "Sechs"), nil).Collapsed(true).
+		ShowActiveFilters(true).ShowResultCount(true).WithDisplay("xcol-6")},
 
 	// Data Display
 	{"table", geraeteTabelle()},
+	{"table--voll", tabelleVoll()},
+	{"table--url", tabelleURL()},
 	{"links", links.New().Header("Weiterführend").
 		Add(button.NewSimpleLinkButton("Dokumentation", url.NewUrl("/Doku"), core.ColorPrimary))},
 	{"list", list.NewList(nil, nil).AddSection(list.NewListSection(nil, nil).
@@ -229,6 +236,9 @@ var fixtures = []struct {
 	{"calendar--url", calendar.New("tage").SetURL(url.NewUrl("/api/Tage")).WithReload(true)},
 	{"sankey--voll", sankey.New("fluss").Title("Fluss").Node("Quelle", "").Node("Ziel", "").Link("Quelle", "Ziel", 5).Vertical().
 		Compact().WithDisplay("xcol-6")},
+	{"tree--voll", tree.New("org").Title("Organisation").Root(tree.NewNode("Firma").WithValue(3).
+		AppendChild(tree.NewNode("Werk").Collapse().AppendChild(tree.NewNode("Halle")))).Orient("TB").Layout("radial").
+		Compact().WithDisplay("xcol-6")},
 	{"sankey--url", sankey.New("fluss").SetURL(url.NewUrl("/api/Fluss")).WithReload(true)},
 	{"gantt--voll", gantt.New("plan").Title("Plan").Rows("Bau").Task(0, "Fundament", 1767225600000, 1767830400000, "").
 		XRange(1767225600000, 1769904000000).Compact().WithDisplay("xcol-6")},
@@ -240,6 +250,13 @@ var fixtures = []struct {
 
 	// Ohne Renderer in xiri-ng: Host-Apps zeichnen tachotime per eigenem Template.
 	{"tachotime", tachotime.NewTachoTime("Woche", []tachotime.TachoTimeDay{}, nil)},
+	{"tachotime--voll", tachotime.NewTachoTime("Woche", []tachotime.TachoTimeDay{tachotime.NewTachoTimeDay("2026-12-14",
+		1765670400, 1765756800, []tachotime.TachoTimeData{tachotime.NewTachoTimeData(1765692000, 1765699200, 3, "02:00")},
+		[]tachotime.TachoTimeDriveBlock{tachotime.NewTachoTimeDriveBlock(1765692000, 1765699200, 7200,
+			tachotime.NewTachoTimeDriveBlockData(7200, "02:00", "06:00", "08:00"))},
+		[]tachotime.TachoTimeDriveDay{tachotime.NewTachoTimeDriveDay(1765692000, 1765699200, 0,
+			tachotime.NewTachoTimeDriveDayData("02:00", "06:00", "08:00"))},
+		7200, 1800, 2700, 0, 11700)}, new("xcol-6"))},
 }
 
 func fields() []map[string]any {
@@ -272,6 +289,66 @@ func geraeteTabelle() *table.Table[geraet] {
 	b.TextField("name", "Name", func(g geraet) string { return g.Name })
 	t := b.Build()
 	t.SetData([]geraet{{1, "Gerät 1"}, {2, "Gerät 2"}})
+	return t
+}
+
+type knoten struct {
+	ID       int64
+	ParentID int64
+	Name     string
+	Datum    time.Time
+	Menge    int
+	Status   *table.IconRef
+}
+
+var knotenIcons = table.NewIconSet()
+
+func tabelleVoll() *table.Table[knoten] {
+	online := knotenIcons.AddWithOptions("online", "check_circle", core.ColorSuccess, "Online", map[string]any{"blink": true})
+	b := table.NewBuilder[knoten]()
+	b.IdField("id", "ID", func(k knoten) int64 { return k.ID }).WithWidth("60px").WithMinWidth("40px").WithHint("Schlüssel").
+		WithDisplay("xcol-1").AlignRight().WithHeader("Stamm").WithHeaderSpan(2).WithSticky(true)
+	b.IdField("parentId", "Eltern", func(k knoten) int64 { return k.ParentID })
+	b.TextField("name", "Name", func(k knoten) string { return k.Name }).WithSearch(false).WithSort(false).
+		WithTextPrefix("»").WithTextSuffix("«").WithEditableChipOptions([]table.EditableChipOption{
+		{Value: "a", Label: "A", Color: core.ColorPrimary}, {Value: "b", Label: "B"}}).
+		WithEditableOptionsUrl("/api/Optionen").WithEditableSearchOptionsUrl("/api/Suche")
+	b.DateField("datum", "Datum", func(k knoten) time.Time { return k.Datum })
+	b.IntField("menge", "Menge", func(k knoten) int { return k.Menge }).WithFooterSum()
+	b.InputField("notiz", "Notiz", func(k knoten) any { return "" }).WithInputType("text").WithInputRequired(true).
+		WithInputLang("de").WithInputPaste(true)
+	b.IconFieldFromSet("status", "Status", func(k knoten) *table.IconRef { return k.Status }, knotenIcons)
+	aktionen := b.ButtonsField("aktionen", "Aktionen", func(k knoten) map[string]string { return map[string]string{"0": "/Knoten/1"} }).
+		AddButton(0, table.FieldButtonActionDownload, "picture_as_pdf", core.ColorPrimary, "PDF").WithButtonTarget(0, "_blank")
+	table.AddMenuEntries(aktionen, 1, "more_vert", core.ColorPrimary, "Mehr", func(k knoten) []table.MenuEntry {
+		return []table.MenuEntry{{URL: "/Knoten/1/Edit"}}
+	}).AddMenuItem(table.FieldButtonActionLink, "edit", core.ColorPrimary, "Bearbeiten")
+	b.SetClass("knoten").SetTitle("Knoten").SetTextNoData("Keine Knoten").
+		SetEmptyState(emptystate.New("inbox", core.ColorPrimary, "Leer")).SetItemsPerPage(25).SetPageSizes([]int{25, 50}).
+		SetButtonsTop([]*button.TableButton{button.NewTableButton(core.ButtonActionLink, "add", url.NewUrl("/Knoten/Neu"),
+			"Neu", core.ColorPrimary, false, nil)}).
+		SetDense(true).SetDensity(table.DensityCompact).SetMinWidth("800px").SetQuery(true).
+		SetSaveState(true).SetSaveStateId("knoten").SetSaveInput("suche").SetSaveInputUrl("/api/Suche/Speichern").
+		SetBorders(true).SetBordersHeader(true).SetFlat(true).SetSelect(true).
+		AddMultiEditAndDeleteButtons("/api/Knoten/Multi", "/api/Knoten/MultiDelete").
+		BulkActions(button.NewTableButton(core.ButtonActionApi, "archive", url.NewUrl("/api/Knoten/Archiv"), "Archivieren",
+			core.ColorPrimary, false, nil)).SelectAllResults().StickyBulkBar().SetFooter(true).SetServerSide(true).
+		SetScrollHeight("400px").SetEditUrl("/api/Knoten/Edit").SetReorderURL(url.NewUrl("/api/Knoten/Reihenfolge")).
+		Tree(table.TreeConfig{IdField: "id", ParentIdField: "parentId", TreeColumn: "name", CollapseAllDefault: true,
+			HideCounts: true, PersistStateKey: "knoten", AddSubURL: url.NewUrl("/Knoten/Neu?parent={id}")}).
+		TreeAddSubWhen(func(k knoten) bool { return k.ParentID == 0 }).SetHasFilter(true).SetDisplay("xcol-12")
+	t := b.Build()
+	t.SetData([]knoten{{1, 0, "Wurzel", time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC), 3, online},
+		{2, 1, "Kind", time.Date(2026, 12, 19, 0, 0, 0, 0, time.UTC), 4, nil}})
+	return t
+}
+
+func tabelleURL() *table.Table[geraet] {
+	b := table.NewBuilder[geraet]()
+	b.TextField("name", "Name", func(g geraet) string { return g.Name })
+	b.SetCsv(true).SetExcel(true)
+	t := b.Build()
+	t.SetURL(url.NewUrl("/api/Geraet/Liste"))
 	return t
 }
 

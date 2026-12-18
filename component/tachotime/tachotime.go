@@ -199,3 +199,26 @@ func (t *TachoTime) Print(ctx *core.UiContext) map[string]any {
 		},
 	}
 }
+
+// TachoTimeChartData beschreibt das data-JSON, das Print ausgibt (der Name TachoTimeData ist schon vergeben).
+// Er erzeugt es nicht, ist aber die Quelle für das JSON Schema (Paket schema). Ein Feld, das Print neu
+// ausgibt, gehört hier dazu; sonst schlägt die Schema-Prüfung der Golden-Files fehl.
+type TachoTimeChartData struct {
+	Header string             `json:"header"`
+	Data   []TachoTimeDayData `json:"data"`
+}
+
+// TachoTimeDayData beschreibt einen Tag; Aktivitäten, Lenkblöcke und Lenktage sind Tupel (Arrays).
+type TachoTimeDayData struct {
+	Date              string  `json:"date"`
+	MinDate           int64   `json:"minDate"`
+	MaxDate           int64   `json:"maxDate"`
+	Data              [][]any `json:"data" jsonschema:"[start, end, activity, duration]"`
+	Driveblocks       [][]any `json:"driveblocks" jsonschema:"[start, end, length, {driving, duration, start, end}]"`
+	Drivedays         [][]any `json:"drivedays" jsonschema:"[start, end, unknown, {duration, start, end}]"`
+	DurationDriving   int32   `json:"durationDriving"`
+	DurationWorking   int32   `json:"durationWorking"`
+	DurationBreak     int32   `json:"durationBreak"`
+	DurationAvailable int32   `json:"durationAvailable"`
+	DurationTotal     int32   `json:"durationTotal"`
+}

@@ -24,6 +24,7 @@ import (
 	"github.com/xiriframework/xiri-go/component/descriptionlist"
 	"github.com/xiriframework/xiri-go/component/emptystate"
 	"github.com/xiriframework/xiri-go/component/expansion"
+	"github.com/xiriframework/xiri-go/component/form"
 	"github.com/xiriframework/xiri-go/component/gantt"
 	"github.com/xiriframework/xiri-go/component/gaugechart"
 	"github.com/xiriframework/xiri-go/component/heatmap"
@@ -38,6 +39,7 @@ import (
 	"github.com/xiriframework/xiri-go/component/pageheader"
 	"github.com/xiriframework/xiri-go/component/piechart"
 	"github.com/xiriframework/xiri-go/component/progress"
+	"github.com/xiriframework/xiri-go/component/query"
 	"github.com/xiriframework/xiri-go/component/radarchart"
 	"github.com/xiriframework/xiri-go/component/sankey"
 	"github.com/xiriframework/xiri-go/component/scatterchart"
@@ -45,9 +47,13 @@ import (
 	"github.com/xiriframework/xiri-go/component/stat"
 	"github.com/xiriframework/xiri-go/component/statgrid"
 	"github.com/xiriframework/xiri-go/component/status"
+	"github.com/xiriframework/xiri-go/component/stepper"
+	"github.com/xiriframework/xiri-go/component/table"
 	"github.com/xiriframework/xiri-go/component/tabs"
+	"github.com/xiriframework/xiri-go/component/tachotime"
 	"github.com/xiriframework/xiri-go/component/timeline"
 	"github.com/xiriframework/xiri-go/component/toolbar"
+	"github.com/xiriframework/xiri-go/component/tree"
 )
 
 // dataTypes: Komponententyp → Struct seines data-Felds.
@@ -95,6 +101,13 @@ var dataTypes = map[string]reflect.Type{
 	"gantt":        reflect.TypeFor[gantt.GanttData](),
 	"radarchart":   reflect.TypeFor[radarchart.RadarChartData](),
 	"scatterchart": reflect.TypeFor[scatterchart.ScatterChartData](),
+	"tree":         reflect.TypeFor[tree.TreeData](),
+
+	"form":      reflect.TypeFor[form.FormData](),
+	"query":     reflect.TypeFor[query.QueryData](),
+	"stepper":   reflect.TypeFor[stepper.StepperData](),
+	"table":     reflect.TypeFor[table.TableData](),
+	"tachotime": reflect.TypeFor[tachotime.TachoTimeChartData](),
 }
 
 // unionFields: Felder vom Go-Typ any, die nur bestimmte JSON-Typen annehmen (any ergibt sonst ein leeres Schema).
@@ -106,7 +119,7 @@ var unionFields = map[string]map[string][]string{
 
 // lazyTypes geben mit SetURL statt der Daten nur {url, reload} aus; die Daten lädt xiri-ng nach.
 var lazyTypes = []string{"stat", "progress", "multiprogress", "list", "stat-grid", "multi-stat",
-	"barchart", "linechart", "piechart", "gaugechart", "bulletchart", "heatmap", "calendar", "sankey", "gantt"}
+	"barchart", "linechart", "piechart", "gaugechart", "bulletchart", "heatmap", "calendar", "sankey", "gantt", "tree"}
 
 // lazyExtra: Keys aus dem Data-Struct, die eine Komponente mit SetURL zusätzlich zu {url, reload} ausgibt.
 // Fund: MultiProgress.Print gibt im URL-Modus auch header aus (und reload als null statt weggelassen).
