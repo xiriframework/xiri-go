@@ -329,7 +329,7 @@ func tabelleVoll() *table.Table[knoten] {
 		SetEmptyState(emptystate.New("inbox", core.ColorPrimary, "Leer")).SetItemsPerPage(25).SetPageSizes([]int{25, 50}).
 		SetButtonsTop([]*button.TableButton{button.NewTableButton(core.ButtonActionLink, "add", url.NewUrl("/Knoten/Neu"),
 			"Neu", core.ColorPrimary, false, nil)}).
-		SetDense(true).SetDensity(table.DensityCompact).SetMinWidth("800px").SetQuery(true).
+		SetDense(true).SetDensity(table.DensityCompact).SetMinWidth("800px").
 		SetSaveState(true).SetSaveStateId("knoten").SetSaveInput("suche").SetSaveInputUrl("/api/Suche/Speichern").
 		SetBorders(true).SetBordersHeader(true).SetFlat(true).SetSelect(true).
 		AddMultiEditAndDeleteButtons("/api/Knoten/Multi", "/api/Knoten/MultiDelete").

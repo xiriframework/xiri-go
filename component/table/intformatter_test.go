@@ -17,11 +17,6 @@ func TestIntegerFormattersPrecision(t *testing.T) {
 		t.Errorf("createIntegerFormatter = %v, want %q", got, want)
 	}
 
-	got2 := createText2IntFormatter().Format([2]int{big, 0}, nil, OutputWeb, ctx)
-	if arr, ok := got2.([2]string); !ok || arr[0] != want {
-		t.Errorf("createText2IntFormatter = %v, want first %q", got2, want)
-	}
-
 	gotN := createIntegerNFormatter().Format([]int{big}, nil, OutputWeb, ctx)
 	if arr, ok := gotN.([]string); !ok || len(arr) != 1 || arr[0] != want {
 		t.Errorf("createIntegerNFormatter = %v, want [%q]", gotN, want)

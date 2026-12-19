@@ -52,24 +52,6 @@ Alle Field-Konstruktoren haben die **gleiche Signatur**: `(id, name string, acce
 | `HtmlField`                            | `string`          | RAW HTML — Nutzerdaten mit `html.EscapeString` escapen; xiri-ng sanitisiert Scripts/Handler |
 | `HeaderField`                          | `string`          | Gruppierungs-Header in der Zeile       |
 
-### Text2-Typen (zwei Werte übereinander in einer Zelle)
-
-> **Deprecated** — alle `Text2*Field` sind im Code als deprecated markiert; stattdessen die N-Typen (`TextNField`, `IntNField`, …) verwenden.
-
-Für "main value + sub value" in einer Spalte (typischer UI-Pattern: grosser Wert + kleiner Untertitel):
-
-| Methode                        | Accessor-Rückgabe         |
-| ------------------------------ | ------------------------- |
-| `Text2Field`                   | `[2]string`               |
-| `Text2IntField`                | `[2]int`                  |
-| `Text2FloatField`              | `[2]float64`              |
-| `Text2DateTimeField`           | `[2]time.Time`            |
-| `Text2DateField`               | `[2]time.Time`            |
-| `Text2BoolField`               | `[2]bool`                 |
-| `Text2DistanceField`           | `[2]float64`              |
-| `Text2SpeedField`              | `[2]float64`              |
-| `Text2TimeLengthField`         | `[2]int64`                |
-
 ### N-Typen (Array in einer Zelle)
 
 Für "Liste von Werten in einer Zelle" (z.B. mehrere Messungen, Tags):
@@ -161,7 +143,7 @@ b.TextField("name", "Name", accessor).
     WithSearch(true)      // ist im pg.Search-Scope
 ```
 
-Datums-, Dauer- und `text2*`/`*N`-Felder liefern auf Web ein Zellobjekt `{"d": Anzeige, "v": Rohwert}`
+Datums-, Dauer- und `*N`-Felder liefern auf Web ein Zellobjekt `{"d": Anzeige, "v": Rohwert}`
 mit `"cellObject": "string" | "number"` im Feld-JSON (`cellValueFor` in `component/table/cell.go`). `v` ist ISO-Datum,
 lokale ISO-Zeit, Sekunden oder Zahl; `null` = leer. Der Client sortiert nach `v`, zeigt `d`, editiert
 `v`. Nach einem Inline-Save `tbl.Cell(ctx, fieldID, row)` in `ReturnInlineEdit.Updates` legen (nicht
@@ -249,8 +231,7 @@ Die Tabelle selbst braucht dafür `b.SetEditUrl(c.apiUrl("inline-edit").PrintPre
 
 ### Zugriff / Berechtigung
 
-`WithAccess` ist **deprecated** und wirkungslos: Die Rollen wurden weder ins JSON geschrieben noch
-ausgewertet. Eine geschützte Spalte nimmt man rollenabhängig gar nicht erst in die Tabelle auf und
+Es gibt keine Spaltenrechte im Builder. Eine geschützte Spalte nimmt man rollenabhängig gar nicht erst in die Tabelle auf und
 prüft den Zugriff im eigenen Handler:
 
 ```go
@@ -554,7 +535,6 @@ b.SetReload(true)           // manueller Reload-Button (Icon in der Toolbar)
 b.SetDense(true)            // Legacy: Alias für DensityCompact, kann kein "relaxed"
 b.SetPagination(true)
 b.SetSearch(true)
-b.SetQuery(false)           // Deprecated, ohne Frontend-Wirkung
 b.SetFilterCollapsed(true)  // wrappt SetFilter in ein Expansion-Panel; true = eingeklappt starten,
                             // false = aufgeklappt, gar nicht gesetzt = kein Panel (siehe table-filtering.md)
 b.SetCsv(true)              // CSV-Export-Button (Default an), nur mit tbl.SetURL
@@ -837,11 +817,11 @@ return wc.Data(tbl) // DataResponse liefert je nach GetOutputType() JSON, CSV od
 Ein `switch` auf `GetOutputType()` ist nicht nötig. Den Dateinamen setzt das Frontend.
 
 **Zahlen im Export:**
-- Integer, Float, Distance, Pressure und Speed werden automatisch als Zahl exportiert, ebenso IntN, FloatN, DistanceN und SpeedN (ein Wert pro Spalte: „Name“, „Name 2“ …) sowie Text2Int und Text2Float (immer zwei Spalten „Name“ und „Name 2“).
+- Integer, Float, Distance, Pressure und Speed werden automatisch als Zahl exportiert, ebenso IntN, FloatN, DistanceN und SpeedN (ein Wert pro Spalte: „Name“, „Name 2“ …).
   - CSV: Die Datei beginnt mit der UTF-8-BOM. Das Dezimalzeichen folgt dem Locale (`de` → `1234,57`), ohne Tausendertrenner und ohne Einheit.
   - Excel: Die Werte sind numerische Zellen mit dem Format `#,##0` bzw. `#,##0.00`.
 - Eigene CSV-/Excel-Formatter geben für eine Zahlenzelle `table.ExportNumber{Value: v, Decimals: 2}` oder eine native Zahl zurück. Ein String wird als Text exportiert. Im CSV bekommt Text, der mit `=`, `+`, `-` oder `@` beginnt, ein vorangestelltes `'` als Formel-Schutz; reine Zahlen wie `-12,50` bleiben ohne. Im Excel gibt es keinen Präfix, eine Textzelle ist dort nie eine Formel.
-- Die übrigen Text2- und Mehrfachwerte-Felder bleiben Text. Datum und DateTime werden als Text exportiert (`2006-01-02` bzw. `2006-01-02 15:04:05`).
+- Die übrigen Mehrfachwerte-Felder bleiben Text. Datum und DateTime werden als Text exportiert (`2006-01-02` bzw. `2006-01-02 15:04:05`).
 
 Für Exports macht man typischerweise **keine** Pagination (alle Zeilen) — die App muss selbst entscheiden, ob das erlaubt ist oder ob ein Limit nötig ist.
 

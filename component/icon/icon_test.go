@@ -33,8 +33,7 @@ func TestIcon_NoData_OmitsDataKey(t *testing.T) {
 }
 
 func TestIcon_WithData_OverridesWithOptionData(t *testing.T) {
-	ic := icon.NewIcon("home", "", core.ColorPrimary, nil)
-	ic.WithOption("data", map[string]any{"old": true})
+	ic := icon.NewIcon("home", "", core.ColorPrimary, map[string]any{"data": map[string]any{"old": true}})
 	ic.WithData(map[string]any{"new": true})
 
 	out := ic.Print(nil)

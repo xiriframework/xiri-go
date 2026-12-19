@@ -1230,7 +1230,7 @@ Verhalten:
 - `WithData` schlägt ein eventuell vorhandenes `WithOption("data", …)` (gewinnt im Print).
 - `TableButton` hat dieselbe Pass-Through-Methode (`*TableButton.WithData`).
 
-> **Nicht** `WithOption("csv", true)` o. ä. verwenden — landet als Top-Level-Feld am Button-JSON, das Frontend liest dort nicht. `WithOption`/`WithOptions` sind für Custom-Payload deprecated.
+> **Nicht** `WithOption("csv", true)` o. ä. verwenden — landet als Top-Level-Feld am Button-JSON, das Frontend liest dort nicht. `WithOption`/`WithOptions` sind nur für strukturelle Top-Level-Felder gedacht.
 
 ### Auto-Load via `WithAutoLoad`
 
@@ -1281,7 +1281,7 @@ i := icon.NewIcon("check_circle", "Aktiv", core.ColorSuccess, nil)
 i.WithData(map[string]any{"badge": 3})  // Custom-Payload unter Top-Level "data" (analog Button)
 ```
 
-Custom-Payload-Konvention identisch zum Button: `WithData` für Frontend-Daten, `WithOption`/`WithOptions` für Custom-Payload deprecated.
+Custom-Payload-Konvention wie beim Button: `WithData` für Frontend-Daten. Weitere Top-Level-Felder nur über das `options`-Argument von `NewIcon`.
 
 ### Parameter-Reihenfolge Icon/Hint/Farbe
 

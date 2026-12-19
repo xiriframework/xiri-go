@@ -471,9 +471,6 @@ func (b *Button) WithTarget(target string) *Button {
 // WithOptions sets additional custom options merged at the top level of the
 // rendered JSON. For custom payload consumed by the Angular frontend (read
 // under XiriButton.data), prefer WithData.
-//
-// Deprecated: For custom payload, use WithData. WithOptions remains for
-// advanced use cases that need to inject structural top-level fields.
 func (b *Button) WithOptions(options map[string]any) *Button {
 	if options != nil {
 		b.options = options
@@ -484,9 +481,6 @@ func (b *Button) WithOptions(options map[string]any) *Button {
 // WithOption sets a single custom option merged at the top level of the
 // rendered JSON. For custom payload consumed by the Angular frontend (read
 // under XiriButton.data), prefer WithData.
-//
-// Deprecated: For custom payload, use WithData. WithOption remains for
-// advanced use cases that need to inject structural top-level fields.
 func (b *Button) WithOption(key string, value any) *Button {
 	b.options[key] = value
 	return b

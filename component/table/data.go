@@ -92,7 +92,6 @@ type TableOptionsData struct {
 	Pagination       bool                       `json:"pagination,omitempty"`
 	Search           bool                       `json:"search,omitempty"`
 	MinWidth         string                     `json:"minWidth,omitempty"`
-	Query            bool                       `json:"query,omitempty"`
 	Csv              bool                       `json:"csv,omitempty"`
 	SaveState        bool                       `json:"saveState,omitempty"`
 	SaveStateID      string                     `json:"saveStateId,omitempty"`

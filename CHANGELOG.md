@@ -7,6 +7,31 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Removed
+
+Vor 1.0 entfernt; alle waren als deprecated markiert.
+
+- **`TableBuilder.Text2Field`, `Text2IntField`, `Text2FloatField`, `Text2DateTimeField`, `Text2DateField`,
+  `Text2DistanceField`, `Text2SpeedField`, `Text2BoolField`, `Text2TimeLengthField`:** Ersatz ist jeweils
+  das `…NField` mit Slice statt `[2]`-Array (`TextNField`, `IntNField`, `FloatNField`, `DateTimeNField`,
+  `DateNField`, `DistanceNField`, `SpeedNField`, `BoolNField`, `TimeLengthNField`).
+- **`Icon.WithOptions`, `Icon.WithOption`:** Custom-Payload über `WithData`, Top-Level-Felder über das
+  `options`-Argument von `icon.NewIcon`.
+- **`FieldBuilder.WithColumnOrder`, `FieldBuilder.WithAccess`:** ersatzlos, beide waren wirkungslos. Eine
+  geschützte Spalte gar nicht erst in die Tabelle aufnehmen.
+- **`TableBuilder.SetQuery`:** ersatzlos, xiri-ng hat `options.query` nie gelesen. Die Felder `TableOptions.Query` und `TableOptionsData.Query` sowie der Key
+  `query` im Tabellen-JSON entfallen ebenfalls.
+- **`formatter.FormatTimestampFullDate`:** `FormatTimestampDateTime` verwenden.
+- **`field.ModelField.Filter`:** `Params` verwenden.
+- **`table.FieldMetaTypeText2`:** ersatzlos. Seit den `Text2…Field` liefert kein Feld mehr den Typ `text2`.
+
+### Changed
+
+- **Stabilitätsregel ab 1.0** (README „Stabilität“); `release.sh` prüft die Versionsnummer per `gorelease` gegen
+  den letzten Tag.
+- **`Button.WithOptions` und `Button.WithOption` sind nicht mehr deprecated.** Sie bleiben für strukturelle
+  Top-Level-Felder; Custom-Payload gehört weiter in `WithData`.
+
 ### Added
 
 - **Paket `protocol`: Protokollversion des JSON-Formats.** `protocol.Version` (1) und `protocol.Middleware()`, die

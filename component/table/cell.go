@@ -10,7 +10,7 @@ import (
 
 // cellValueFor returns v of the web cell object for a field type hint, and whether the hint delivers
 // cell objects at all. v is the raw value in a form that both sorts and edits: ISO date / local ISO
-// datetime (user's timezone) as string, seconds or numbers as numbers; for text2/textN the first
+// datetime (user's timezone) as string, seconds or numbers as numbers; for N fields the first
 // value. nil means "empty" (zero time, negative duration, empty slice, unexpected value type).
 // Number hints are not listed: they ship the legacy [display, value] pair.
 //
@@ -24,26 +24,6 @@ func cellValueFor(hint fieldTypeHint, value any, ctx *core.UiContext) (v any, ok
 		return isoOrNil(toInt64(value), formatter.CellDateTimeLayout, ctx), true
 	case timeLength:
 		return nonNegative(toInt64(value)), true
-	case text2Date, text2DateTime:
-		if arr, ok := value.([2]time.Time); ok {
-			return isoTimeOrNil(arr[0], layoutFor(hint), ctx), true
-		}
-		return nil, true
-	case text2Int:
-		if arr, ok := value.([2]int); ok {
-			return int64(arr[0]), true
-		}
-		return nil, true
-	case text2Float, text2Distance, text2Speed:
-		if arr, ok := value.([2]float64); ok {
-			return finiteOrNil(arr[0]), true
-		}
-		return nil, true
-	case text2TimeLength:
-		if arr, ok := value.([2]int64); ok {
-			return nonNegative(arr[0]), true
-		}
-		return nil, true
 	case dateN, dateTimeN:
 		if arr, ok := value.([]time.Time); ok && len(arr) > 0 {
 			return isoTimeOrNil(arr[0], layoutFor(hint), ctx), true
@@ -76,15 +56,15 @@ func cellObjectKind(hint fieldTypeHint) string {
 		return ""
 	}
 	switch hint {
-	case date, dateTime, text2Date, text2DateTime, dateN, dateTimeN:
+	case date, dateTime, dateN, dateTimeN:
 		return "string"
 	}
 	return "number"
 }
 
-// layoutFor picks the date or datetime layout for the date-like text2/textN hints.
+// layoutFor picks the date or datetime layout for the date-like N hints.
 func layoutFor(hint fieldTypeHint) string {
-	if hint == text2DateTime || hint == dateTimeN {
+	if hint == dateTimeN {
 		return formatter.CellDateTimeLayout
 	}
 	return formatter.CellDateLayout

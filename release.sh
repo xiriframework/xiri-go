@@ -3,10 +3,10 @@ set -euo pipefail
 
 export GIT_SSH_COMMAND="ssh -F /workspace/xiri/.ssh/config -i /workspace/xiri/.ssh/github/id_ed25519 -o StrictHostKeyChecking=accept-new"
 
+LAST_TAG=$(git tag -l 'v*' --sort=-v:refname | head -n1)
 if [[ -n "${1:-}" ]]; then
   VERSION="$1"
 else
-  LAST_TAG=$(git tag -l 'v*' --sort=-v:refname | head -n1)
   if [[ -z "$LAST_TAG" ]]; then
     VERSION="v0.0.1"
   else
@@ -54,6 +54,20 @@ fi
 if [[ -z "$(awk '/^## \[Unreleased\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md | tr -d '[:space:]')" ]]; then
   echo "Error: '## [Unreleased]' in CHANGELOG.md is empty — nothing documented for $VERSION."
   exit 1
+fi
+
+# Passt die Versionsnummer zur API-Änderung? gorelease vergleicht mit dem letzten Tag und
+# verlangt für entfernte oder geänderte exportierte Namen einen Major-Sprung; unter v1 lässt es
+# alles durch. Gepinnt, damit kein ungeprüfter Stand mit den Push-Rechten läuft.
+if [[ -z "$LAST_TAG" ]]; then
+  echo "Kein früherer Tag — API-Prüfung mit gorelease übersprungen."
+else
+  echo "Checking API compatibility against $LAST_TAG..."
+  if ! GORELEASE_OUT=$(go run golang.org/x/exp/cmd/gorelease@v0.0.0-20261218190411-d2ce13eaf1d9 -base="$LAST_TAG" -version="$VERSION" 2>&1); then
+    echo "$GORELEASE_OUT"
+    echo "Error: gorelease lehnt $VERSION ab (Basis $LAST_TAG) — Versionsnummer passt nicht zur API-Änderung."
+    exit 1
+  fi
 fi
 
 # Run tests

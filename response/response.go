@@ -181,7 +181,7 @@ func (r ReturnRefreshPanel) WithMessage(text string, msgType MessageType) Return
 //	Goto:            {"done": true, "goto": "/other/page"}
 //	Combined:        {"done": true, "updates": {"status": "Active"}, "refresh": "table", "message": "Saved", "messageType": "success"}
 //
-// Fields whose column delivers cell objects (date, dateTime, timeLength, text2*, *N — field JSON
+// Fields whose column delivers cell objects (date, dateTime, timeLength, *N — field JSON
 // "cellObject": "string" | "number") expect the whole object in Updates; build it with tbl.Cell(ctx, fieldID, row).
 // The client handles three cases: (1) Server returns a cell object for the edited cell → taken as is.
 // (2) Server returns a bare value → kept as display d, v set to user input, no reload.
