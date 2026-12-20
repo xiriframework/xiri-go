@@ -108,8 +108,9 @@ Ab 1.0 gilt [Semantic Versioning](https://semver.org/lang/de/):
   **Major** entfernt oder benennt um. In Go heißt das ein neuer Modulpfad (`github.com/xiriframework/xiri-go/v2`).
 - Was deprecated ist, bleibt bis zum nächsten Major bestehen. Der `Deprecated:`-Kommentar nennt den Ersatz.
 
-`release.sh` prüft das mit [`gorelease`](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) gegen den letzten
-Tag und bricht ab, wenn die Versionsnummer nicht zur API-Änderung passt.
+`release.sh` prüft die Go-API mit [`gorelease`](https://pkg.go.dev/golang.org/x/exp/cmd/gorelease) gegen den letzten
+Tag und bricht ab, wenn die Versionsnummer nicht zur API-Änderung passt. Das JSON-Protokoll prüft es nicht, dafür gibt
+es die Golden-Files und die Protokollversion.
 
 ## Protokollversion
 

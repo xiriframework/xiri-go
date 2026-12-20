@@ -66,7 +66,6 @@ type TripTableRow struct {
 	AvgSpeed   float64
 	DeviceID   int32
 	// Fields for TimeLength examples
-	IdleTime       int64 // seconds
 	DurationShort  int64 // seconds, < 1 hour
 	DurationMedium int64 // seconds, < 24 hours
 	DurationLong   int64 // seconds, >= 24 hours
@@ -198,7 +197,6 @@ func generateTripData() []TripTableRow {
 			DistanceKm: 45.2, Duration: 3600,
 			MaxSpeed: 90.0, AvgSpeed: 45.2,
 			DeviceID:       1,
-			IdleTime:       1200,   // 20 minutes
 			DurationShort:  2700,   // 45 minutes
 			DurationMedium: 19800,  // 5 hours 30 minutes
 			DurationLong:   183900, // 2 days 3 hours 5 minutes
@@ -209,7 +207,6 @@ func generateTripData() []TripTableRow {
 			DistanceKm: 82.5, Duration: 7200,
 			MaxSpeed: 85.0, AvgSpeed: 41.2,
 			DeviceID:       2,
-			IdleTime:       1800,   // 30 minutes
 			DurationShort:  1800,   // 30 minutes
 			DurationMedium: 25200,  // 7 hours
 			DurationLong:   259200, // 3 days
@@ -220,7 +217,6 @@ func generateTripData() []TripTableRow {
 			DistanceKm: 65.8, Duration: 5600,
 			MaxSpeed: 95.0, AvgSpeed: 42.2,
 			DeviceID:       1,
-			IdleTime:       900,    // 15 minutes
 			DurationShort:  3300,   // 55 minutes
 			DurationMedium: 14400,  // 4 hours
 			DurationLong:   432000, // 5 days

@@ -18,9 +18,6 @@ type Icon struct {
 // Order: icon, hint, color. Siblings order these differently (e.g. NewTableButton: icon, u, hint,
 // color; FieldBuilder.AddButton: icon, color, hint), and core.Color accepts any string literal.
 func NewIcon(icon string, hint string, color core.Color, options map[string]any) *Icon {
-	if options == nil {
-		options = make(map[string]any)
-	}
 	return &Icon{
 		icon:    icon,
 		hint:    hint,
@@ -37,8 +34,8 @@ func (i *Icon) WithHint(hint string) *Icon {
 }
 
 // WithData sets the custom payload rendered under the explicit top-level
-// "data" key. Calling with a nil or empty map omits the "data" key entirely.
-// If options passed to NewIcon contain "data" too, WithData wins.
+// "data" key. A non-empty payload overrides a "data" key from the options
+// passed to NewIcon; a nil or empty payload leaves that key as it is.
 func (i *Icon) WithData(payload map[string]any) *Icon {
 	i.data = payload
 	return i
