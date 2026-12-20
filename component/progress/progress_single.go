@@ -2,7 +2,6 @@ package progress
 
 import (
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -16,8 +15,6 @@ type Progress struct {
 	color         *core.Color
 	indeterminate bool
 	display       *string
-	url           *url.Url
-	reload        *bool
 }
 
 // NewProgress creates a single progress bar showing current of total with a label.
@@ -43,30 +40,9 @@ func (p *Progress) WithDisplay(display string) *Progress {
 	return p
 }
 
-// SetURL sets the AJAX data URL. When set, the frontend loads progress data dynamically.
-func (p *Progress) SetURL(u *url.Url) *Progress {
-	p.url = u
-	return p
-}
-
-// WithReload enables periodic reload of the progress data when using AJAX mode.
-func (p *Progress) WithReload(reload bool) *Progress {
-	p.reload = &reload
-	return p
-}
-
 // Print returns the JSON representation of the progress bar.
 func (p *Progress) Print(ctx *core.UiContext) map[string]any {
-	var data map[string]any
-	if p.url != nil {
-		data = map[string]any{"url": p.url.PrintPrefix()}
-		if p.reload != nil {
-			data["reload"] = *p.reload
-		}
-	} else {
-		data = p.printData(ctx)
-	}
-
+	data := p.printData(ctx)
 	result := map[string]any{
 		"type": "progress",
 		"data": data,

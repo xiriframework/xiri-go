@@ -30,9 +30,10 @@ func TestValidate(t *testing.T) {
 		{"Kind-Komponente", `[{"type":"stat","data":{"label":"x","value":1}},{"type":"container","data":{"components":[` +
 			`{"type":"stat","data":{"label":"x","value":1}},{"type":"stat","data":{"label":"x","value":1,"foo":2}}]}}]`,
 			[]string{"/1/data/components/1/data: ", "foo"}},
-		{"Nachladen mit fremdem Feld", `{"type":"stat","data":{"url":"/x","label":"y"}}`, []string{"/data: "}},
-		{"Nachladen mit falschem Typ", `{"type":"stat","data":{"url":5}}`, []string{"/data/url: "}},
-		{"Nachladen mit falschem reload", `{"type":"stat","data":{"url":"/x","reload":"y"}}`, []string{"/data/reload: "}},
+		{"Nachladen mit fremdem Feld", `{"type":"list","data":{"url":"/x","label":"y"}}`, []string{"/data: "}},
+		{"Nachladen mit falschem Typ", `{"type":"list","data":{"url":5}}`, []string{"/data/url: "}},
+		{"Nachladen mit falschem reload", `{"type":"list","data":{"url":"/x","reload":"y"}}`, []string{"/data/reload: "}},
+		{"stat lädt nicht nach", `{"type":"stat","data":{"url":"/x"}}`, []string{"/data: "}},
 		{"type keine Zeichenkette", `{"type":5,"data":{}}`, []string{"/type: unbekannter Typ 5"}},
 		{"type null", `{"type":null,"data":{}}`, []string{"/type: unbekannter Typ null"}},
 		{"viele Fehler", many, []string{"/19/data", "… und 10 weitere"}},

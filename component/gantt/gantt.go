@@ -4,7 +4,6 @@ package gantt
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -47,15 +46,10 @@ func (g *Gantt) Task(row int, name string, start, end int64, color core.Color) *
 // XRange sets the visible X-axis range (unix ms). If unset, echarts auto-fits.
 func (g *Gantt) XRange(start, end int64) *Gantt { g.rangeStart = &start; g.rangeEnd = &end; return g }
 
-func (g *Gantt) Compact() *Gantt              { g.base.SetCompact(); return g }
-func (g *Gantt) WithDisplay(d string) *Gantt  { g.base.SetDisplay(d); return g }
-func (g *Gantt) SetURL(u *url.Url) *Gantt     { g.base.SetURL(u); return g }
-func (g *Gantt) WithReload(r bool) *Gantt     { g.base.SetReload(r); return g }
+func (g *Gantt) Compact() *Gantt             { g.base.SetCompact(); return g }
+func (g *Gantt) WithDisplay(d string) *Gantt { g.base.SetDisplay(d); return g }
 
 func (g *Gantt) Print(ctx *core.UiContext) map[string]any {
-	if g.base.HasURL() {
-		return g.base.Envelope("gantt", g.base.PrintAjaxData(), nil)
-	}
 	return g.base.Envelope("gantt", g.printData(ctx), nil)
 }
 
@@ -68,7 +62,7 @@ func (g *Gantt) DataResponse(ctx *core.UiContext) response.DataResult {
 func (g *Gantt) printData(ctx *core.UiContext) map[string]any {
 	data := g.base.PrintBaseData(ctx)
 
-	data["rows"] = g.rows
+	data["rows"] = append([]string{}, g.rows...) // nie null: xiri-ng liest .length
 
 	tasks := make([]map[string]any, len(g.tasks))
 	for i, t := range g.tasks {

@@ -117,17 +117,12 @@ var unionFields = map[string]map[string][]string{
 }
 
 // lazyTypes geben mit SetURL statt der Daten nur {url, reload} aus; die Daten lädt xiri-ng nach.
-var lazyTypes = []string{"stat", "progress", "multiprogress", "list", "stat-grid", "multi-stat",
-	"barchart", "linechart", "piechart", "gaugechart", "bulletchart", "heatmap", "calendar", "sankey", "gantt", "tree"}
+var lazyTypes = []string{"list", "multi-stat"}
 
 // lazyExtra: Keys aus dem Data-Struct, die eine Komponente mit SetURL zusätzlich zu {url, reload} ausgibt.
-// Fund: MultiProgress.Print gibt im URL-Modus auch header aus (und reload als null statt weggelassen).
-// Fund: StatGrid.Print gibt im URL-Modus stats als null aus, dazu columns und title.
 // Fund: MultiStat.Print gibt im URL-Modus items als null aus, dazu den Header (gewollt: bleibt beim Laden sichtbar).
 var lazyExtra = map[string][]string{
-	"multiprogress": {"header"},
-	"stat-grid":     {"stats", "columns", "title"},
-	"multi-stat":    {"items", "title", "icon", "iconColor", "verticalItems"},
+	"multi-stat": {"items", "title", "icon", "iconColor", "verticalItems"},
 }
 
 // LazyData ist das data-Feld einer Komponente mit SetURL.

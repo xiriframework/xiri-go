@@ -4,14 +4,13 @@ package heatmap
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
 // Cell is one filled (x,y) position with its numeric value.
 type Cell struct {
-	X     int     // index into XLabels
-	Y     int     // index into YLabels
+	X     int // index into XLabels
+	Y     int // index into YLabels
 	Value float64
 }
 
@@ -62,17 +61,12 @@ func (h *Heatmap) ShowValues() *Heatmap { h.showValues = true; return h }
 // 90 = vertical. Helps when columns are narrow and labels are long.
 func (h *Heatmap) XLabelRotate(deg int) *Heatmap { h.base.SetXLabelRotate(deg); return h }
 
-// Compact, WithDisplay, SetURL, WithReload — Forward to BaseChart.
-func (h *Heatmap) Compact() *Heatmap                  { h.base.SetCompact(); return h }
-func (h *Heatmap) WithDisplay(d string) *Heatmap      { h.base.SetDisplay(d); return h }
-func (h *Heatmap) SetURL(u *url.Url) *Heatmap         { h.base.SetURL(u); return h }
-func (h *Heatmap) WithReload(r bool) *Heatmap         { h.base.SetReload(r); return h }
+// Compact, WithDisplay — Forward to BaseChart.
+func (h *Heatmap) Compact() *Heatmap             { h.base.SetCompact(); return h }
+func (h *Heatmap) WithDisplay(d string) *Heatmap { h.base.SetDisplay(d); return h }
 
 // Print, PrintData, DataResponse.
 func (h *Heatmap) Print(ctx *core.UiContext) map[string]any {
-	if h.base.HasURL() {
-		return h.base.Envelope("heatmap", h.base.PrintAjaxData(), nil)
-	}
 	return h.base.Envelope("heatmap", h.printData(ctx), nil)
 }
 
@@ -85,8 +79,8 @@ func (h *Heatmap) DataResponse(ctx *core.UiContext) response.DataResult {
 func (h *Heatmap) printData(ctx *core.UiContext) map[string]any {
 	data := h.base.PrintBaseData(ctx)
 
-	data["xLabels"] = h.xLabels
-	data["yLabels"] = h.yLabels
+	data["xLabels"] = append([]string{}, h.xLabels...) // nie null: xiri-ng liest .length
+	data["yLabels"] = append([]string{}, h.yLabels...)
 
 	cells := make([]map[string]any, len(h.cells))
 	for i, c := range h.cells {

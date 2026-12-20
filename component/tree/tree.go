@@ -4,7 +4,6 @@ package tree
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -55,15 +54,10 @@ func (t *Tree) Orient(o string) *Tree { t.orient = o; return t }
 // Layout sets the layout mode: 'orthogonal' (default) or 'radial'.
 func (t *Tree) Layout(l string) *Tree { t.layout = l; return t }
 
-func (t *Tree) Compact() *Tree              { t.base.SetCompact(); return t }
-func (t *Tree) WithDisplay(d string) *Tree  { t.base.SetDisplay(d); return t }
-func (t *Tree) SetURL(u *url.Url) *Tree     { t.base.SetURL(u); return t }
-func (t *Tree) WithReload(r bool) *Tree     { t.base.SetReload(r); return t }
+func (t *Tree) Compact() *Tree             { t.base.SetCompact(); return t }
+func (t *Tree) WithDisplay(d string) *Tree { t.base.SetDisplay(d); return t }
 
 func (t *Tree) Print(ctx *core.UiContext) map[string]any {
-	if t.base.HasURL() {
-		return t.base.Envelope("tree", t.base.PrintAjaxData(), nil)
-	}
 	return t.base.Envelope("tree", t.printData(ctx), nil)
 }
 

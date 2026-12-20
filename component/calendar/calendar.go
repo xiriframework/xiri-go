@@ -5,13 +5,12 @@ package calendar
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
 // Cell is one calendar day with a value.
 type Cell struct {
-	Date  string  // 'YYYY-MM-DD'
+	Date  string // 'YYYY-MM-DD'
 	Value float64
 }
 
@@ -38,7 +37,11 @@ func (c *Calendar) Title(t string) *Calendar { c.base.SetTitle(t); return c }
 func (c *Calendar) Year(year string) *Calendar { c.rangeStart = year; c.rangeEnd = ""; return c }
 
 // Range sets a date range with start/end (each "YYYY-MM-DD").
-func (c *Calendar) Range(start, end string) *Calendar { c.rangeStart = start; c.rangeEnd = end; return c }
+func (c *Calendar) Range(start, end string) *Calendar {
+	c.rangeStart = start
+	c.rangeEnd = end
+	return c
+}
 
 // Cell adds one (date, value) pair.
 func (c *Calendar) Cell(date string, value float64) *Calendar {
@@ -58,15 +61,10 @@ func (c *Calendar) ColorRange(low, high string) *Calendar {
 // CellSize sets the cell pixel size.
 func (c *Calendar) CellSize(px int) *Calendar { c.cellSize = &px; return c }
 
-func (c *Calendar) Compact() *Calendar              { c.base.SetCompact(); return c }
-func (c *Calendar) WithDisplay(d string) *Calendar  { c.base.SetDisplay(d); return c }
-func (c *Calendar) SetURL(u *url.Url) *Calendar     { c.base.SetURL(u); return c }
-func (c *Calendar) WithReload(r bool) *Calendar     { c.base.SetReload(r); return c }
+func (c *Calendar) Compact() *Calendar             { c.base.SetCompact(); return c }
+func (c *Calendar) WithDisplay(d string) *Calendar { c.base.SetDisplay(d); return c }
 
 func (c *Calendar) Print(ctx *core.UiContext) map[string]any {
-	if c.base.HasURL() {
-		return c.base.Envelope("calendar", c.base.PrintAjaxData(), nil)
-	}
 	return c.base.Envelope("calendar", c.printData(ctx), nil)
 }
 

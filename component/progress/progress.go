@@ -6,7 +6,6 @@ import (
 	"sort"
 
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -27,8 +26,6 @@ type MultiProgress struct {
 	display *string
 	data    []MultiProgressLine
 	sum     int
-	url     *url.Url
-	reload  *bool
 	compact bool
 }
 
@@ -101,19 +98,6 @@ func (mp *MultiProgress) WithDisplay(display string) *MultiProgress {
 	return mp
 }
 
-// SetURL sets the AJAX data URL. When set, data lines are cleared and the frontend loads data dynamically.
-func (mp *MultiProgress) SetURL(url *url.Url) *MultiProgress {
-	mp.url = url
-	mp.data = nil
-	return mp
-}
-
-// WithReload enables periodic reload of the progress data when using AJAX mode.
-func (mp *MultiProgress) WithReload(reload bool) *MultiProgress {
-	mp.reload = &reload
-	return mp
-}
-
 // Compact switches the MultiProgress into compact mode — no own mat-card surface.
 // Use when nesting inside another card.
 func (mp *MultiProgress) Compact() *MultiProgress {
@@ -123,18 +107,6 @@ func (mp *MultiProgress) Compact() *MultiProgress {
 
 // Print returns the JSON representation of the multi-progress
 func (mp *MultiProgress) Print(ctx *core.UiContext) map[string]any {
-	if mp.url != nil {
-		return map[string]any{
-			"type":    "multiprogress",
-			"display": mp.display,
-			"data": map[string]any{
-				"header": mp.header,
-				"url":    mp.url.PrintPrefix(),
-				"reload": mp.reload,
-			},
-		}
-	}
-
 	data := mp.printData(ctx)
 	if data == nil {
 		return map[string]any{}

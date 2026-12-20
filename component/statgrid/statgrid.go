@@ -4,7 +4,6 @@ package statgrid
 import (
 	"github.com/xiriframework/xiri-go/component/core"
 	"github.com/xiriframework/xiri-go/component/stat"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -14,8 +13,6 @@ type StatGrid struct {
 	columns *int
 	title   *string
 	display *string
-	url     *url.Url
-	reload  *bool
 }
 
 // New creates a new StatGrid.
@@ -49,45 +46,11 @@ func (g *StatGrid) WithDisplay(display string) *StatGrid {
 	return g
 }
 
-// SetURL sets the AJAX data URL. When set, stats are cleared and the frontend loads data dynamically.
-func (g *StatGrid) SetURL(url *url.Url) *StatGrid {
-	g.url = url
-	g.stats = nil
-	return g
-}
-
-// WithReload enables periodic reload of the stat grid data when using AJAX mode.
-func (g *StatGrid) WithReload(reload bool) *StatGrid {
-	g.reload = &reload
-	return g
-}
-
 // Print returns the JSON representation of the stat grid component.
 func (g *StatGrid) Print(ctx *core.UiContext) map[string]any {
-	var data map[string]any
-
-	if g.url != nil {
-		data = map[string]any{
-			"url":   g.url.PrintPrefix(),
-			"stats": nil,
-		}
-		if g.reload != nil {
-			data["reload"] = *g.reload
-		}
-	} else {
-		data = g.printData(ctx)
-	}
-
-	if g.columns != nil {
-		data["columns"] = *g.columns
-	}
-	if g.title != nil {
-		data["title"] = core.Translate(ctx, *g.title)
-	}
-
 	result := map[string]any{
 		"type": "stat-grid",
-		"data": data,
+		"data": g.PrintData(ctx),
 	}
 
 	if g.display != nil {
