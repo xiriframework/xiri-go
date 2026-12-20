@@ -5,7 +5,6 @@ package piechart
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -63,17 +62,8 @@ func (pc *PieChart) Compact() *PieChart { pc.base.SetCompact(); return pc }
 // WithDisplay sets the layout class.
 func (pc *PieChart) WithDisplay(d string) *PieChart { pc.base.SetDisplay(d); return pc }
 
-// SetURL switches the chart to AJAX mode.
-func (pc *PieChart) SetURL(u *url.Url) *PieChart { pc.base.SetURL(u); return pc }
-
-// WithReload enables periodic reload in AJAX mode.
-func (pc *PieChart) WithReload(r bool) *PieChart { pc.base.SetReload(r); return pc }
-
 // Print returns the JSON envelope for the pie chart.
 func (pc *PieChart) Print(ctx *core.UiContext) map[string]any {
-	if pc.base.HasURL() {
-		return pc.base.Envelope("piechart", pc.base.PrintAjaxData(), nil)
-	}
 	return pc.base.Envelope("piechart", pc.printData(ctx), nil)
 }
 

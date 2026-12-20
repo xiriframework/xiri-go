@@ -98,8 +98,6 @@ type BarChart struct {
 	yMax    *float64
 	color   *core.Color // override single-color (ModeSimple/ModeHeatmap)
 	display *string
-	url     *url.Url
-	reload  *bool
 	compact bool
 
 	showValues bool
@@ -252,18 +250,6 @@ func (b *BarChart) WithDisplay(display string) *BarChart {
 	return b
 }
 
-// SetURL switches the chart to AJAX mode — the frontend loads data from this url.
-func (b *BarChart) SetURL(u *url.Url) *BarChart {
-	b.url = u
-	return b
-}
-
-// WithReload enables periodic reload of the data in AJAX mode.
-func (b *BarChart) WithReload(reload bool) *BarChart {
-	b.reload = &reload
-	return b
-}
-
 // Compact switches the BarChart into compact mode — no own mat-card surface.
 // Use when nesting a barchart inside another card to avoid card-in-card visuals.
 func (b *BarChart) Compact() *BarChart {
@@ -273,16 +259,7 @@ func (b *BarChart) Compact() *BarChart {
 
 // Print returns the JSON representation of the bar chart.
 func (b *BarChart) Print(ctx *core.UiContext) map[string]any {
-	var data map[string]any
-	if b.url != nil {
-		data = map[string]any{"url": b.url.PrintPrefix()}
-		if b.reload != nil {
-			data["reload"] = *b.reload
-		}
-	} else {
-		data = b.printData(ctx)
-	}
-
+	data := b.printData(ctx)
 	result := map[string]any{
 		"type": "barchart",
 		"id":   b.id,

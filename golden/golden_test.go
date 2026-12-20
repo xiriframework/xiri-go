@@ -75,7 +75,6 @@ var fixtures = []struct {
 	{"stat", stat.New(42, "Geräte").Icon("devices")},
 	{"stat--voll", stat.New("98 %", "Verfügbarkeit").Icon("speed").IconColor("success").SetTrend(1.5, stat.TrendUp).
 		Prefix("≈").Suffix(" %").Color("primary").Reference("Vormonat").Link(url.NewUrl("/Verfuegbarkeit")).Compact()},
-	{"stat--url", stat.New(0, "Geräte").SetURL(url.NewUrl("/api/Stat/Geraete")).WithReload(true)},
 	{"card", card.NewCard(core.CardTypeTable, nil, "Übersicht", nil, nil, nil, false, false, nil).
 		Add(stat.New(7, "Offen"))},
 
@@ -136,10 +135,8 @@ var fixtures = []struct {
 	{"empty-state--voll", emptystate.New("inbox", core.ColorPrimary, "Keine Einträge").WithDescription("Lege ein Gerät an.").
 		WithButton(button.NewSimpleLinkButton("Gerät anlegen", url.NewUrl("/Geraet/Neu"), core.ColorPrimary)).WithDisplay("xcol-6")},
 	{"progress--voll", progress.NewProgress(0, 0, "Import").Color(core.ColorSuccess).Indeterminate().WithDisplay("xcol-6")},
-	{"progress--url", progress.NewProgress(0, 0, "Import").SetURL(url.NewUrl("/api/Import/Fortschritt")).WithReload(true)},
 	{"multiprogress--voll", progress.NewMultiProgress("Status", 1, true, nil).AddLine("Offen", 3, core.ColorWarning, nil).
 		AddLine("Erledigt", 7, core.ColorSuccess, nil).AddTotal("Gesamt", nil, core.ColorPrimary, nil).Compact().WithDisplay("xcol-6")},
-	{"multiprogress--url", progress.NewMultiProgress("Status", 3, false, nil).SetURL(url.NewUrl("/api/Status/Verteilung"))},
 	{"card--voll", card.NewCardList("Details", card.NewCardListContent([]card.CardListContentLine{{Name: "Status", Content: "Aktiv"}})).
 		WithHeaderSub("Gerät 1").WithHeaderIcon("info").WithHeaderIconColor("primary").WithTranslate(true).WithForceMinWidth(true).
 		WithTableHeader().ButtonTop(button.NewSimpleLinkButton("Bearbeiten", url.NewUrl("/Geraet/1/Edit"), core.ColorPrimary)).
@@ -161,7 +158,6 @@ var fixtures = []struct {
 		HeaderIcon("image", core.ColorPrimary).Compact().WithDisplay("xcol-6")},
 	{"infotext--voll", info.NewInfoText("Daten werden <b>stündlich</b> aktualisiert.", nil).WithHtml().WithDisplay("xcol-6")},
 	{"stat-grid--voll", statgrid.New().Title("Kennzahlen").Columns(3).Add(stat.New(12, "Online").Icon("wifi")).WithDisplay("xcol-6")},
-	{"stat-grid--url", statgrid.New().Title("Kennzahlen").Columns(2).SetURL(url.NewUrl("/api/Kennzahlen")).WithReload(true)},
 	{"multi-stat--voll", multistat.New().Title("Flotte").Icon("local_shipping").IconColor("primary").VerticalItems().
 		Add(stat.New(40, "Fahrzeuge")).WithDisplay("xcol-6")},
 	{"multi-stat--url", multistat.New().Title("Flotte").Icon("local_shipping").IconColor("primary").VerticalItems().
@@ -219,32 +215,23 @@ var fixtures = []struct {
 		Link(url.NewUrl("/Last/Mo")).LabelText("4h")},
 	{"barchart--heatmap", barchart.New("motor").Mode(barchart.ModeHeatmap).PointNamed(1767225600000, "Start", 2).
 		Link(url.NewUrl("/Motor/1")).Point(1767229200000, 1)},
-	{"barchart--url", barchart.New("umsatz").SetURL(url.NewUrl("/api/Umsatz")).WithReload(true)},
 	{"linechart--voll", linechart.New("verlauf").Title("Verlauf").XLabels("Jan", "Feb").Line("Ist", []float64{1, 2}).
 		Color(core.ColorPrimary).Dashed().Area().Done().YAxis(0, 5).Smooth().XLabelRotate(45).Color(core.ColorSecondary).
 		Compact().WithDisplay("xcol-6")},
-	{"linechart--url", linechart.New("verlauf").SetURL(url.NewUrl("/api/Verlauf")).WithReload(true)},
 	{"piechart--voll", piechart.New("anteil").Title("Anteil").Slice("A", 3, "").Donut().NightingaleArea().Compact().WithDisplay("xcol-6")},
-	{"piechart--url", piechart.New("anteil").SetURL(url.NewUrl("/api/Anteil")).WithReload(true)},
 	{"gaugechart--voll", gaugechart.New("auslastung").Title("Auslastung").Value(42).Color(core.ColorWarning).Compact().WithDisplay("xcol-6")},
-	{"gaugechart--url", gaugechart.New("auslastung").SetURL(url.NewUrl("/api/Auslastung")).WithReload(true)},
 	{"bulletchart--voll", bulletchart.New("ziel").Title("Ziel").Value(70).Color(core.ColorSuccess).Compact().WithDisplay("xcol-6")},
-	{"bulletchart--url", bulletchart.New("ziel").SetURL(url.NewUrl("/api/Ziel")).WithReload(true)},
 	{"heatmap--voll", heatmap.New("last").Title("Last").XLabels("Mo").YLabels("Früh").Cell(0, 0, 1).Range(0, 10).
 		ColorRange("#eee", "#609").ShowValues().XLabelRotate(45).Compact().WithDisplay("xcol-6")},
-	{"heatmap--url", heatmap.New("last").SetURL(url.NewUrl("/api/Last")).WithReload(true)},
 	{"calendar--voll", calendar.New("tage").Title("Tage").Range("2026-01-01", "2026-03-31").Cell("2026-01-05", 3).MinMax(0, 10).
 		ColorRange("#eee", "#060").CellSize(12).Compact().WithDisplay("xcol-6")},
-	{"calendar--url", calendar.New("tage").SetURL(url.NewUrl("/api/Tage")).WithReload(true)},
 	{"sankey--voll", sankey.New("fluss").Title("Fluss").Node("Quelle", "").Node("Ziel", "").Link("Quelle", "Ziel", 5).Vertical().
 		Compact().WithDisplay("xcol-6")},
 	{"tree--voll", tree.New("org").Title("Organisation").Root(tree.NewNode("Firma").WithValue(3).
 		AppendChild(tree.NewNode("Werk").Collapse().AppendChild(tree.NewNode("Halle")))).Orient("TB").Layout("radial").
 		Compact().WithDisplay("xcol-6")},
-	{"sankey--url", sankey.New("fluss").SetURL(url.NewUrl("/api/Fluss")).WithReload(true)},
 	{"gantt--voll", gantt.New("plan").Title("Plan").Rows("Bau").Task(0, "Fundament", 1767225600000, 1767830400000, "").
 		XRange(1767225600000, 1769904000000).Compact().WithDisplay("xcol-6")},
-	{"gantt--url", gantt.New("plan").SetURL(url.NewUrl("/api/Plan")).WithReload(true)},
 	{"radarchart--voll", radarchart.New("profil").Title("Profil").Indicator("Tempo", 0).Series("Team", "", 60).Area().Compact().
 		WithDisplay("xcol-6")},
 	{"scatterchart--voll", scatterchart.New("punkte").Title("Punkte").Series("Messung", "", scatterchart.P(70, 175, "Anna")).

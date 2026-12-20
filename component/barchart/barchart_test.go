@@ -111,24 +111,6 @@ func TestBarChart_Heatmap(t *testing.T) {
 	}
 }
 
-func TestBarChart_AjaxMode(t *testing.T) {
-	u := url.NewUrl("/api/strain")
-	bc := New("strain").Mode(ModeStacked).SetURL(u).WithReload(true)
-
-	out := bc.Print(ctxDe())
-
-	data := out["data"].(map[string]any)
-	if data["url"] == nil {
-		t.Errorf("expected url in AJAX mode")
-	}
-	if data["reload"] != true {
-		t.Errorf("expected reload=true, got %v", data["reload"])
-	}
-	if _, ok := data["bars"]; ok {
-		t.Errorf("did not expect bars in AJAX mode")
-	}
-}
-
 func TestBarChart_DefaultModeSimple(t *testing.T) {
 	bc := New("x").Bar("a", 1)
 	out := bc.Print(nil)

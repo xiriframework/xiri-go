@@ -4,7 +4,6 @@ package sankey
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -51,15 +50,10 @@ func (s *Sankey) Link(source, target string, value float64) *Sankey {
 // Vertical switches the layout to vertical orientation.
 func (s *Sankey) Vertical() *Sankey { s.orient = "vertical"; return s }
 
-func (s *Sankey) Compact() *Sankey              { s.base.SetCompact(); return s }
-func (s *Sankey) WithDisplay(d string) *Sankey  { s.base.SetDisplay(d); return s }
-func (s *Sankey) SetURL(u *url.Url) *Sankey     { s.base.SetURL(u); return s }
-func (s *Sankey) WithReload(r bool) *Sankey     { s.base.SetReload(r); return s }
+func (s *Sankey) Compact() *Sankey             { s.base.SetCompact(); return s }
+func (s *Sankey) WithDisplay(d string) *Sankey { s.base.SetDisplay(d); return s }
 
 func (s *Sankey) Print(ctx *core.UiContext) map[string]any {
-	if s.base.HasURL() {
-		return s.base.Envelope("sankey", s.base.PrintAjaxData(), nil)
-	}
 	return s.base.Envelope("sankey", s.printData(ctx), nil)
 }
 

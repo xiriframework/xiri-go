@@ -53,3 +53,13 @@ func TestHeatmap_XLabelRotate(t *testing.T) {
 		t.Errorf("xLabelRotate key should be absent by default")
 	}
 }
+
+// Fund: ohne XLabels/YLabels kam null, xiri-ng ruft .length darauf auf und stürzt ab.
+func TestHeatmap_LabelsOhneBuilderSindLeer(t *testing.T) {
+	data := New("h").Print(nil)["data"].(map[string]any)
+	for _, k := range []string{"xLabels", "yLabels"} {
+		if v, ok := data[k].([]string); !ok || v == nil {
+			t.Errorf("%s = %#v, erwartet []string{}", k, data[k])
+		}
+	}
+}

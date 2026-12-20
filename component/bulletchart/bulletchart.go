@@ -7,7 +7,6 @@ package bulletchart
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -51,17 +50,8 @@ func (b *BulletChart) Compact() *BulletChart { b.base.SetCompact(); return b }
 // WithDisplay sets the layout class.
 func (b *BulletChart) WithDisplay(d string) *BulletChart { b.base.SetDisplay(d); return b }
 
-// SetURL switches the chart to AJAX mode.
-func (b *BulletChart) SetURL(u *url.Url) *BulletChart { b.base.SetURL(u); return b }
-
-// WithReload enables periodic reload in AJAX mode.
-func (b *BulletChart) WithReload(r bool) *BulletChart { b.base.SetReload(r); return b }
-
 // Print returns the JSON envelope for the bullet chart.
 func (b *BulletChart) Print(ctx *core.UiContext) map[string]any {
-	if b.base.HasURL() {
-		return b.base.Envelope("bulletchart", b.base.PrintAjaxData(), nil)
-	}
 	return b.base.Envelope("bulletchart", b.printData(ctx), nil)
 }
 

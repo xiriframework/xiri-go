@@ -5,14 +5,13 @@ package chart
 
 import (
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 )
 
 // BaseChart holds the cross-cutting fields every chart component supports.
 //
 // Specialized chart structs (barchart.BarChart, linechart.LineChart, …) hold a
 // `*BaseChart` field and forward the cross-cutting builder methods (Title,
-// Color, Compact, AjaxURL, …) to it. The Print() method of the specialized
+// Color, Compact, …) to it. The Print() method of the specialized
 // chart calls Envelope() to build the JSON wrapper and adds its own
 // type-specific data into the data map.
 type BaseChart struct {
@@ -21,8 +20,6 @@ type BaseChart struct {
 	color        *core.Color
 	compact      bool
 	display      *string
-	url          *url.Url
-	reload       *bool
 	xLabelRotate *int
 }
 
@@ -46,30 +43,12 @@ func (b *BaseChart) SetCompact() { b.compact = true }
 // SetDisplay sets the display/layout class.
 func (b *BaseChart) SetDisplay(d string) { b.display = &d }
 
-// SetURL switches the chart to AJAX mode. The frontend will load data lazily.
-func (b *BaseChart) SetURL(u *url.Url) { b.url = u }
-
-// SetReload toggles periodic reload in AJAX mode.
-func (b *BaseChart) SetReload(r bool) { b.reload = &r }
-
 // SetXLabelRotate rotates the category X-axis labels by deg degrees (-90..90).
 // Useful for narrow bars/columns with long labels. 90 = vertical.
 func (b *BaseChart) SetXLabelRotate(deg int) { b.xLabelRotate = &deg }
 
-// HasURL reports whether the chart is in AJAX mode.
-func (b *BaseChart) HasURL() bool { return b.url != nil }
-
 // Display returns the configured display class (or nil).
 func (b *BaseChart) Display() *string { return b.display }
-
-// PrintAjaxData returns the data map for AJAX mode (only url + reload).
-func (b *BaseChart) PrintAjaxData() map[string]any {
-	data := map[string]any{"url": b.url.PrintPrefix()}
-	if b.reload != nil {
-		data["reload"] = *b.reload
-	}
-	return data
-}
 
 // PrintBaseData populates the cross-cutting data fields (title, color,
 // compact). Specialized charts call this and then add their own fields.

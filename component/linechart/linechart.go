@@ -5,7 +5,6 @@ package linechart
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -66,12 +65,6 @@ func (lc *LineChart) Compact() *LineChart { lc.base.SetCompact(); return lc }
 // WithDisplay sets the layout class.
 func (lc *LineChart) WithDisplay(d string) *LineChart { lc.base.SetDisplay(d); return lc }
 
-// SetURL switches the chart to AJAX mode.
-func (lc *LineChart) SetURL(u *url.Url) *LineChart { lc.base.SetURL(u); return lc }
-
-// WithReload enables periodic reload in AJAX mode.
-func (lc *LineChart) WithReload(r bool) *LineChart { lc.base.SetReload(r); return lc }
-
 // LineBuilder allows chaining color/style methods on the most recently added line.
 type LineBuilder struct {
 	lc  *LineChart
@@ -100,20 +93,19 @@ func (b *LineBuilder) Area() *LineBuilder {
 func (b *LineBuilder) Done() *LineChart { return b.lc }
 
 // LineChart fluent shortcuts via LineBuilder (so you can keep chaining off Line()):
-func (b *LineBuilder) Line(name string, values []float64) *LineBuilder { return b.lc.Line(name, values) }
-func (b *LineBuilder) Title(t string) *LineBuilder                     { b.lc.Title(t); return b }
-func (b *LineBuilder) XLabels(labels ...string) *LineBuilder           { b.lc.XLabels(labels...); return b }
-func (b *LineBuilder) YAxis(min, max float64) *LineBuilder             { b.lc.YAxis(min, max); return b }
-func (b *LineBuilder) Smooth() *LineBuilder                            { b.lc.Smooth(); return b }
-func (b *LineBuilder) XLabelRotate(deg int) *LineBuilder               { b.lc.XLabelRotate(deg); return b }
-func (b *LineBuilder) Compact() *LineBuilder                           { b.lc.Compact(); return b }
-func (b *LineBuilder) WithDisplay(d string) *LineBuilder               { b.lc.WithDisplay(d); return b }
+func (b *LineBuilder) Line(name string, values []float64) *LineBuilder {
+	return b.lc.Line(name, values)
+}
+func (b *LineBuilder) Title(t string) *LineBuilder           { b.lc.Title(t); return b }
+func (b *LineBuilder) XLabels(labels ...string) *LineBuilder { b.lc.XLabels(labels...); return b }
+func (b *LineBuilder) YAxis(min, max float64) *LineBuilder   { b.lc.YAxis(min, max); return b }
+func (b *LineBuilder) Smooth() *LineBuilder                  { b.lc.Smooth(); return b }
+func (b *LineBuilder) XLabelRotate(deg int) *LineBuilder     { b.lc.XLabelRotate(deg); return b }
+func (b *LineBuilder) Compact() *LineBuilder                 { b.lc.Compact(); return b }
+func (b *LineBuilder) WithDisplay(d string) *LineBuilder     { b.lc.WithDisplay(d); return b }
 
 // Print returns the JSON envelope for the line chart.
 func (lc *LineChart) Print(ctx *core.UiContext) map[string]any {
-	if lc.base.HasURL() {
-		return lc.base.Envelope("linechart", lc.base.PrintAjaxData(), nil)
-	}
 	return lc.base.Envelope("linechart", lc.printData(ctx), nil)
 }
 

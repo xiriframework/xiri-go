@@ -24,6 +24,12 @@ Vor 1.0 entfernt; alle waren als deprecated markiert.
 - **`formatter.FormatTimestampFullDate`:** `FormatTimestampDateTime` verwenden.
 - **`field.ModelField.Filter`:** `Params` verwenden.
 - **`table.FieldMetaTypeText2`:** ersatzlos. Seit den `Text2…Field` liefert kein Feld mehr den Typ `text2`.
+- **`SetURL` und `WithReload` bei `barchart`, `bulletchart`, `calendar`, `gantt`, `gaugechart`, `heatmap`,
+  `linechart`, `piechart`, `progress.Progress`, `progress.MultiProgress`, `sankey`, `stat`, `statgrid` und `tree`,
+  dazu `chart.BaseChart.SetURL`, `SetReload`, `HasURL` und `PrintAjaxData`:** nicht deprecated, aber nie
+  funktionsfähig. xiri-ng lädt bei diesen Typen nicht nach, die Komponente blieb leer oder stürzte ab. Zum Nachladen
+  die Komponente in eine Card oder ein Expansion-Panel mit `SetURL` packen. `SetURL` bleibt bei card, list,
+  multistat, table, query und expansion.
 
 ### Changed
 
@@ -50,6 +56,8 @@ Vor 1.0 entfernt; alle waren als deprecated markiert.
 
 ### Fixed
 
+- **`heatmap` und `gantt` senden `xLabels`/`yLabels` bzw. `rows` ohne Builder-Aufruf als `[]` statt `null`.** xiri-ng
+  stürzte bei `null` ab.
 - **`component/timeline`: `Print()` liefert die Einträge unter `data`.** Bisher standen `items` und `orientation`
   auf oberster Ebene; xiri-ng liest `obj.data` und brach beim Rendern mit einem TypeError ab. Jetzt
   `{"type":"timeline","data":{"items":[…],"orientation":…},"display":…}` wie bei allen anderen Komponenten.

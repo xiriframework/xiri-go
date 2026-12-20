@@ -5,7 +5,6 @@ package gaugechart
 import (
 	"github.com/xiriframework/xiri-go/component/chart"
 	"github.com/xiriframework/xiri-go/component/core"
-	"github.com/xiriframework/xiri-go/component/url"
 	"github.com/xiriframework/xiri-go/response"
 )
 
@@ -45,17 +44,8 @@ func (g *GaugeChart) Compact() *GaugeChart { g.base.SetCompact(); return g }
 // WithDisplay sets the layout class.
 func (g *GaugeChart) WithDisplay(d string) *GaugeChart { g.base.SetDisplay(d); return g }
 
-// SetURL switches the chart to AJAX mode.
-func (g *GaugeChart) SetURL(u *url.Url) *GaugeChart { g.base.SetURL(u); return g }
-
-// WithReload enables periodic reload in AJAX mode.
-func (g *GaugeChart) WithReload(r bool) *GaugeChart { g.base.SetReload(r); return g }
-
 // Print returns the JSON envelope for the gauge.
 func (g *GaugeChart) Print(ctx *core.UiContext) map[string]any {
-	if g.base.HasURL() {
-		return g.base.Envelope("gaugechart", g.base.PrintAjaxData(), nil)
-	}
 	return g.base.Envelope("gaugechart", g.printData(ctx), nil)
 }
 

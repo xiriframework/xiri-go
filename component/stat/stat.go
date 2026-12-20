@@ -34,9 +34,7 @@ type Stat struct {
 	color     *string
 	reference *string
 	display   *string
-	url       *url.Url
 	link      *url.Url
-	reload    *bool
 	compact   bool
 }
 
@@ -100,22 +98,10 @@ func (s *Stat) WithDisplay(display string) *Stat {
 	return s
 }
 
-// SetURL sets the AJAX data URL. When set, the frontend loads stat data dynamically.
-func (s *Stat) SetURL(url *url.Url) *Stat {
-	s.url = url
-	return s
-}
-
 // Link makes the value a clickable navigation link (SPA routerLink, query
-// params supported). Distinct from SetURL, which is the AJAX data source.
+// params supported).
 func (s *Stat) Link(u *url.Url) *Stat {
 	s.link = u
-	return s
-}
-
-// WithReload enables periodic reload of the stat data when using AJAX mode.
-func (s *Stat) WithReload(reload bool) *Stat {
-	s.reload = &reload
 	return s
 }
 
@@ -129,19 +115,7 @@ func (s *Stat) Compact() *Stat {
 
 // Print returns the JSON representation of the stat component.
 func (s *Stat) Print(ctx *core.UiContext) map[string]any {
-	var data map[string]any
-
-	if s.url != nil {
-		data = map[string]any{
-			"url": s.url.PrintPrefix(),
-		}
-		if s.reload != nil {
-			data["reload"] = *s.reload
-		}
-	} else {
-		data = s.printData(ctx)
-	}
-
+	data := s.printData(ctx)
 	result := map[string]any{
 		"type": "stat",
 		"data": data,

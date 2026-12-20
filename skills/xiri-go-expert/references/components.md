@@ -170,11 +170,6 @@ s.Suffix("km")
 s.SetTrend(5.2, stat.TrendUp)
 s.Print(ctx)
 
-// AJAX-Stat
-s := stat.New("", "devices.total")
-s.SetURL(xurl.NewUrl("/api/stats/devices"))
-s.WithReload(true)
-
 // Compact-Stat (für Multi-Component-Cards)
 // Skipt die eigene mat-card-Hülle und nutzt kleinere Schrift, damit Stats
 // flach in einer äußeren Card sitzen (kein Card-in-Card-Look).
@@ -702,15 +697,16 @@ bc := barchart.New("ranking").Horizontal().ShowValues().
     Bar("Wien", 42).Bar("Graz", 31).Bar("Linz", 18)
 ```
 
-### Optionen / AJAX
+### Optionen
 
 ```go
 bc.WithDisplay("xcol-md-6")          // Grid-Layout-Klasse
-bc.SetURL(xurl.NewUrlPrefix("/api/strain", "/api"))  // Daten kommen lazy via URL
-bc.WithReload(true)                  // periodisches Reload im AJAX-Modus
-bc.PrintData(ctx)                    // nur das data-Objekt (für AJAX-Endpoints)
+bc.PrintData(ctx)                    // nur das data-Objekt
 bc.DataResponse(ctx)                 // {"data": ...} envelope für DataResult
 ```
+
+Nachladen per URL können Charts, Stat, StatGrid und (Multi)Progress nicht: in eine Card oder ein Expansion-Panel mit
+`SetURL` packen (siehe Card).
 
 ### Konstanten
 
@@ -743,7 +739,7 @@ Pro-Linien-Optionen via `LineBuilder`-Chain: `.Color(c)`, `.Dashed()`, `.Area()`
 
 `XLabelRotate(deg int)` dreht die X-Achsen-Labels um `deg` Grad (-90..90; `90` = vertikal) — hilft bei langen Kategorie-Beschriftungen. Auch via `LineBuilder` verfügbar (`.XLabelRotate(45)`).
 
-AJAX-Mode: `lc.SetURL(u).WithReload(true)`, `lc.PrintData(ctx)`, `lc.DataResponse(ctx)`.
+`lc.PrintData(ctx)`, `lc.DataResponse(ctx)`. Kein Nachladen per URL (siehe BarChart).
 
 ## PieChart (`component/piechart`)
 
@@ -940,7 +936,7 @@ g := gantt.New("project").Title("Project plan").
 
 Alle echarts-Charts außer `barchart` (eigene Felder) teilen sich `chart.BaseChart` (`component/chart/`) als Feld `base`. Für einen neuen Chart-Typ:
 
-1. Neues Package `component/<type>chart/`. Struct hält ein Feld `base *chart.BaseChart`. Builder mit `.Title(t)`, `.Color(c)`, `.Compact()`, `.WithDisplay(d)`, `.SetURL(u)`, `.WithReload(r)` als Forward-Methoden.
+1. Neues Package `component/<type>chart/`. Struct hält ein Feld `base *chart.BaseChart`. Builder mit `.Title(t)`, `.Color(c)`, `.Compact()`, `.WithDisplay(d)` als Forward-Methoden.
 2. `Print(ctx)` ruft `base.Envelope("<type>chart", data, nil)`. `data` enthält `base.PrintBaseData(ctx)` plus die typ-spezifischen Felder.
 3. Angular-Seite: neuer Component `xiri-<type>chart` mit `[option]` an `xiri-echarts-host` (siehe linechart/piechart als Vorlage).
 
@@ -964,7 +960,6 @@ Ein Balken „current of total" für echten Prozessfortschritt (Backfill, Import
 p := progress.NewProgress(42, 100, "Import")          // current, total, label → value = 42 %
 p.Color(core.ColorSuccess)
 p.Indeterminate()                                      // unbekannter Fortschritt
-p.SetURL(c.apiUrl("import/progress")).WithReload(true) // AJAX: Endpoint liefert p.DataResponse(ctx)
 p.Print(ctx)  // {"type": "progress", "data": {"label", "current", "total", "value", "color"?, "indeterminate"?}}
 ```
 
