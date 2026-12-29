@@ -7,6 +7,8 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.0]
+
 ### Removed
 
 Vor 1.0 entfernt; wo nicht anders vermerkt, waren sie als deprecated markiert.
