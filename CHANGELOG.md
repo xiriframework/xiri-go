@@ -7,6 +7,13 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation only, no code changes.** `ReturnPoll` is for self-polling buttons, not for the status endpoint of a
+  waiting dialog: it always sends `done: true`, which the dialog reads as "finished". Use `dialog.NewDialogWaitingNotDone()`
+  there.
+- `TreeConfig.PersistStateKey`: without a key, the expand state survives reloads (xiri-ng 0.11.1 or later), but not the table.
+
 ## [0.11.0]
 
 ### Removed
