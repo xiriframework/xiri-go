@@ -33,6 +33,8 @@ Vor 1.0 entfernt; alle waren als deprecated markiert.
 
 ### Changed
 
+- **Abhängigkeiten aktualisiert.** `labstack/echo/v4` 4.16.6, `modelcontextprotocol/go-sdk` 1.9.1 und
+  `google/jsonschema-go` 0.4.4, dazu indirekt `golang.org/x/net` 0.65.0 (schließt GO-2026-7051). Keine API-Änderung.
 - **Stabilitätsregel ab 1.0** (README „Stabilität“); `release.sh` prüft die Versionsnummer per `gorelease` gegen
   den letzten Tag.
 - **`Button.WithOptions` und `Button.WithOption` sind nicht mehr deprecated.** Sie bleiben für strukturelle
