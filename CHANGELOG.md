@@ -9,7 +9,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ### Removed
 
-Vor 1.0 entfernt; alle waren als deprecated markiert.
+Vor 1.0 entfernt; wo nicht anders vermerkt, waren sie als deprecated markiert.
 
 - **`TableBuilder.Text2Field`, `Text2IntField`, `Text2FloatField`, `Text2DateTimeField`, `Text2DateField`,
   `Text2DistanceField`, `Text2SpeedField`, `Text2BoolField`, `Text2TimeLengthField`:** Ersatz ist jeweils
@@ -19,11 +19,11 @@ Vor 1.0 entfernt; alle waren als deprecated markiert.
   `options`-Argument von `icon.NewIcon`.
 - **`FieldBuilder.WithColumnOrder`, `FieldBuilder.WithAccess`:** ersatzlos, beide waren wirkungslos. Eine
   geschützte Spalte gar nicht erst in die Tabelle aufnehmen.
-- **`TableBuilder.SetQuery`:** ersatzlos, xiri-ng hat `options.query` nie gelesen. Die Felder `TableOptions.Query` und `TableOptionsData.Query` sowie der Key
-  `query` im Tabellen-JSON entfallen ebenfalls.
+- **`TableBuilder.SetQuery`:** ersatzlos, xiri-ng hat `options.query` nie gelesen. Das Feld
+  `TableOptions.Query` und der Key `query` im Tabellen-JSON entfallen ebenfalls.
 - **`formatter.FormatTimestampFullDate`:** `FormatTimestampDateTime` verwenden.
 - **`field.ModelField.Filter`:** `Params` verwenden.
-- **`table.FieldMetaTypeText2`:** ersatzlos. Seit den `Text2…Field` liefert kein Feld mehr den Typ `text2`.
+- **`table.FieldMetaTypeText2`:** nicht deprecated, ersatzlos. Seit den `Text2…Field` liefert kein Feld mehr den Typ `text2`.
 - **`SetURL` und `WithReload` bei `barchart`, `bulletchart`, `calendar`, `gantt`, `gaugechart`, `heatmap`,
   `linechart`, `piechart`, `progress.Progress`, `progress.MultiProgress`, `sankey`, `stat`, `statgrid` und `tree`,
   dazu `chart.BaseChart.SetURL`, `SetReload`, `HasURL` und `PrintAjaxData`:** nicht deprecated, aber nie
