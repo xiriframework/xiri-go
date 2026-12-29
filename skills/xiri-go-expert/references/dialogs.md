@@ -360,6 +360,9 @@ dialog.NewDialogWaitingError(message)     // {"done": true, "error": ...}
 > stattdessen einen „Download"-Button. Soll nach dem Job nur die Seite neu geladen werden, ist der
 > Waiting-Dialog das falsche Werkzeug. `blocked` ist deprecated, `""` übergeben.
 
+> **Nicht mit `ReturnPoll` mischen.** Im Waiting-Dialog heißt `done: false` „läuft noch". `ReturnPoll` ist für
+> selbst-pollende Buttons und trägt immer `done: true`; der Dialog hielte den Job damit für fertig.
+
 ### Flow
 
 ```

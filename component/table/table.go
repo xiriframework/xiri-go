@@ -98,7 +98,7 @@ type TreeConfig struct {
 	TreeColumn         string    // Column that renders the indentation; empty = first column
 	CollapseAllDefault bool      // Start collapsed (default: false → tree starts fully expanded)
 	HideCounts         bool      // Hide the child-count "(5)" badge when collapsed (default: counts shown)
-	PersistStateKey    string    // localStorage key for expand-state persistence; empty = no persistence
+	PersistStateKey    string    // localStorage key for expand-state persistence; empty = state only survives reloads
 	AddSubURL          *xurl.Url // When set, renders a "+ sub" button per row; frontend navigates here ({id} placeholder)
 	AddSubField        string    // Per-row field whose truthy value gates the "+ sub" button; set internally by TreeAddSubWhen
 }
