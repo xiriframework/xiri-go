@@ -353,16 +353,17 @@ func expandNFieldColumns(data []map[string]any, fields []map[string]any) ([]map[
 	return expandedData, expandedFields
 }
 
-// plainNumber matches text that is just a number ("-12,50", "-1.234,56"): no formula, so no guard needed.
+// plainValue matches text that is just a number ("-12,50", "-1.234,56") or the "-" placeholder for empty values:
+// no formula, so no guard needed.
 // Keep in sync with protect() in xiri-ng table/export.ts.
-var plainNumber = regexp.MustCompile(`^[+-]?[0-9][0-9.,]*$`)
+var plainValue = regexp.MustCompile(`^(-|[+-]?[0-9][0-9.,]*)$`)
 
 // sanitizeExportValue prevents formula injection in CSV exports.
 // Prefixes values starting with dangerous characters (=, +, -, @, \t, \r, \n)
 // with a single quote to prevent formula execution in spreadsheet applications.
-// Plain numbers stay as they are.
+// Plain numbers and a lone "-" stay as they are.
 func sanitizeExportValue(s string) string {
-	if plainNumber.MatchString(s) {
+	if plainValue.MatchString(s) {
 		return s
 	}
 	if len(s) > 0 && (s[0] == '=' || s[0] == '+' || s[0] == '-' || s[0] == '@' || s[0] == '\t' || s[0] == '\r' || s[0] == '\n') {

@@ -56,6 +56,7 @@ Vor 1.0 entfernt; alle waren als deprecated markiert.
 
 ### Fixed
 
+- **CSV-Export: ein einzelnes `-` (leeres Datum) bekommt kein `'` mehr vorangestellt.** Es ist keine Formel.
 - **`heatmap` und `gantt` senden `xLabels`/`yLabels` bzw. `rows` ohne Builder-Aufruf als `[]` statt `null`.** xiri-ng
   stürzte bei `null` ab.
 - **`component/timeline`: `Print()` liefert die Einträge unter `data`.** Bisher standen `items` und `orientation`

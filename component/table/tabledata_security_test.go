@@ -10,7 +10,7 @@ import (
 )
 
 // TestSanitizeExportValue verifies that formula injection prefixes are neutralized
-// with a single quote in CSV exports (H2 unit test). Plain numbers are no formula and stay unchanged.
+// with a single quote in CSV exports (H2 unit test). Plain numbers and a lone "-" are no formula and stay unchanged.
 func TestSanitizeExportValue(t *testing.T) {
 	tests := []struct {
 		name     string
@@ -26,7 +26,9 @@ func TestSanitizeExportValue(t *testing.T) {
 		{"arithmetic", "-1+2", "'-1+2"},
 		{"exponent", "-1e5", "'-1e5"},
 		{"phone number", "+43 664 1234", "'+43 664 1234"},
-		{"sign only", "-", "'-"},
+		{"dash placeholder", "-", "-"},
+		{"plus only", "+", "'+"},
+		{"double dash", "--", "'--"},
 		{"minus prefix", "-formula", "'-formula"},
 		{"at prefix", "@evil", "'@evil"},
 		{"tab prefix", "\tevil", "'\tevil"},
