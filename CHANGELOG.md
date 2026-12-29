@@ -7,6 +7,8 @@ Versionierung nach [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.1]
+
 ### Changed
 
 - **Documentation only, no code changes.** `ReturnPoll` is for self-polling buttons, not for the status endpoint of a
