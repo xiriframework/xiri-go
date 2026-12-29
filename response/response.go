@@ -340,6 +340,9 @@ func (r ReturnMessage) WithButton(button ButtonPatch) ReturnMessage {
 // worker runs, return ReturnPoll so the frontend re-fetches PollUrl (GET) every Poll ms and
 // shows a countdown in the button. When the worker finishes, return a normal response without
 // poll (e.g. ReturnRefreshTable/ReturnDone) to stop the polling.
+//
+// Not for the status endpoint of a waiting dialog: Done is always true here, which that dialog
+// reads as "finished". Return dialog.NewDialogWaitingNotDone() there.
 type ReturnPoll struct {
 	Done    bool         `json:"done"`              // Always true
 	Poll    int          `json:"poll"`              // Poll interval in milliseconds
